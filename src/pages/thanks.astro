@@ -1,0 +1,16 @@
+---
+// Where the contact form lands when it's sent without JavaScript (the form's
+// action). With JavaScript the message shows in place on the home page.
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import ShortPage from '../layouts/ShortPage.astro';
+import ShortMessage from '../components/ShortMessage.astro';
+import { loadIsland, WRAPPER } from '../lib/islands';
+
+const thanks = await loadIsland.thanks();
+---
+
+<ShortPage title={thanks.page.title}>
+  <TinaIsland name="thanks" wrapper={WRAPPER} primary>
+    <ShortMessage {...thanks} />
+  </TinaIsland>
+</ShortPage>

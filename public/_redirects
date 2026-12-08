@@ -1,0 +1,4 @@
+# /admin opens the editor on the home page's live preview, as in dev
+# (astro.config.mjs); without the #/~/ Tina opens its plain dashboard.
+/admin /admin/index.html#/~/ 302
+/admin/ /admin/index.html#/~/ 302

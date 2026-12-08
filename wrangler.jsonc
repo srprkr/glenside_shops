@@ -1,0 +1,18 @@
+// The Cloudflare Worker that serves the site. `astro build` reads this and
+// writes the deploy config to dist/server/wrangler.json, which
+// `npx wrangler deploy` uses (Workers Builds runs that after the build).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The client's Worker: its name in Cloudflare and its <name>.<account>.workers.dev
+  // address. Short and lowercase, e.g. "smith-plumbing".
+  "name": "client-site-starter",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  // Built pages and files. public/_headers and public/_redirects apply to these.
+  "assets": { "directory": "./dist/client", "binding": "ASSETS" },
+  // Workers Logs: the Worker's errors and requests, for debugging. Workers Paid
+  // includes 20 million log events a month; add "head_sampling_rate" (0 to 1)
+  // to keep only a share of them.
+  "observability": { "enabled": true },
+}

@@ -1,0 +1,12 @@
+# Cloudflare applies these to built files (wrangler.jsonc "assets").
+
+# Astro's built files get a new name whenever they change, so browsers can keep
+# them for a year and skip asking for them again. Pages keep Cloudflare's
+# default, so a deploy shows up right away.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the editor out of search results. Only the editor: the site's own pages
+# must stay indexable.
+/admin/*
+  X-Robots-Tag: noindex

@@ -1,0 +1,36 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { SiteQuery } from '../../tina/__generated__/types';
+
+// Inside a <TinaIsland> on every page (src/lib/islands.ts).
+interface Props {
+  site: SiteQuery['site'];
+}
+
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <span>
+      &copy; {year} <span data-tina-field={tinaField(site, 'legalName')}>{site.legalName}</span>,{' '}
+      <span data-tina-field={tinaField(site, 'location')}>{site.location}</span>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    background: var(--dark-deep);
+    color: var(--dark-muted);
+    font-size: 0.9rem;
+    padding: 22px 0;
+  }
+  .foot .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+</style>

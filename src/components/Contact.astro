@@ -1,0 +1,257 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery, SiteQuery } from '../../tina/__generated__/types';
+import SocialLinks from './SocialLinks.astro';
+
+// Inside a <TinaIsland> (src/lib/islands.ts), so each part can be clicked to edit.
+interface Props {
+  contact: HomeQuery['home']['contact'];
+  site: SiteQuery['site'];
+}
+
+const { heading, lede, form } = Astro.props.contact;
+const { site } = Astro.props;
+const { contact } = site;
+const telHref = `tel:+1${contact.phone.replace(/\D/g, '')}`;
+---
+
+<section class="contact on-dark" id="contact">
+  <div class="wrap">
+    <div>
+      <h2 data-tina-field={tinaField(Astro.props.contact, 'heading')}>{heading}</h2>
+      <p class="lede" data-tina-field={tinaField(Astro.props.contact, 'lede')}>
+        {lede}
+      </p>
+      {/* Netlify Forms registers this form at deploy and stores submissions.
+          With JavaScript it sends in place (script below); without, it posts
+          normally and lands on /thanks. */}
+      <form
+        class="form"
+        name="contact"
+        method="post"
+        action="/thanks/"
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+      >
+        <input type="hidden" name="form-name" value="contact" />
+        {/* For Netlify's notification email: "subject" sets the subject line
+            and "email" sets Reply-To. The script fills both before sending. */}
+        <input
+          type="hidden"
+          name="subject"
+          value={form.emailSubject.fallback}
+          data-from-prefix={form.emailSubject.fromPrefix}
+        />
+        <input type="hidden" name="email" value="" />
+        {/* Spam trap: hidden from people, so only bots fill it in. */}
+        <p class="honeypot">
+          <label>
+            Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" />
+          </label>
+        </p>
+        <div class="two">
+          <label for="f-name">
+            <span data-tina-field={tinaField(form, 'nameLabel')}>{form.nameLabel}</span>
+            <input id="f-name" name="name" type="text" autocomplete="name" required />
+          </label>
+          <label for="f-biz">
+            <span data-tina-field={tinaField(form, 'businessLabel')}>{form.businessLabel}</span>
+            <input id="f-biz" name="business" type="text" autocomplete="organization" />
+          </label>
+        </div>
+        <label for="f-contact">
+          <span data-tina-field={tinaField(form, 'contactLabel')}>{form.contactLabel}</span>
+          <input id="f-contact" name="contact" type="text" autocomplete="email" required />
+        </label>
+        <label for="f-msg">
+          <span data-tina-field={tinaField(form, 'messageLabel')}>{form.messageLabel}</span>
+          <textarea id="f-msg" name="message" rows="4"></textarea>
+        </label>
+        {/* Button and status share one grid row, so the empty status area
+            adds no gap. It stays in place, empty, so screen readers announce
+            messages that appear in it. */}
+        <div class="send">
+          <button
+            class="button"
+            type="submit"
+            data-label={form.submitLabel}
+            data-sending={form.sendingLabel}
+            data-tina-field={tinaField(form, 'submitLabel')}
+          >
+            {form.submitLabel}
+          </button>
+          <div class="form-status" role="status">
+            <p class="form-success" hidden data-tina-field={tinaField(form, 'success')}>
+              {form.success}
+            </p>
+            <p class="form-error" hidden data-tina-field={tinaField(form, 'error')}>
+              {form.error} <a href={telHref}>{contact.phone}</a> or{' '}
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+            </p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <p class="who" data-tina-field={tinaField(contact, 'person')}>
+        {contact.person}
+      </p>
+      <div class="lines" data-tina-field={tinaField(site, 'contact')}>
+        <a href={telHref}>{contact.phone}</a>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </div>
+      <SocialLinks social={site.social} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    margin-top: 88px;
+    padding: 72px 0;
+  }
+  .contact .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 48px 64px;
+  }
+  .lede {
+    color: var(--dark-muted);
+  }
+  .form {
+    display: grid;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .form .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form label {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--dark-heading);
+  }
+  .form input,
+  .form textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 12px 14px;
+    border: 1px solid var(--dark-line);
+    border-radius: 4px;
+    background: var(--dark-deep);
+    color: var(--dark-heading);
+  }
+  .send {
+    display: grid;
+    justify-items: start;
+  }
+  .card {
+    align-self: start;
+    background: var(--dark-deep);
+    border-radius: 10px;
+    padding: 26px;
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .card .who {
+    font: 700 1.5rem/1.1 var(--heading);
+    color: var(--dark-heading);
+  }
+  .card .lines {
+    display: grid;
+    gap: 2px;
+  }
+  .card .lines a {
+    color: var(--dark-muted);
+    text-decoration: none;
+  }
+  .card .lines a:hover {
+    color: var(--highlight);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .contact .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .form .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .honeypot {
+    display: none;
+  }
+  .form-status p {
+    margin-top: 16px;
+    font-weight: 600;
+  }
+  .form-success {
+    color: var(--highlight);
+  }
+  .form-error {
+    color: var(--dark-error);
+  }
+  .form-error a {
+    color: inherit;
+  }
+</style>
+
+<script>
+  // Send the form in place, so the visitor stays on the page. Netlify accepts
+  // the same fields as a normal post, URL-encoded, at any path on the site.
+  // Listens on the document, since Tina's editor swaps in a fresh copy of the
+  // section as it's edited.
+
+  // Name the sender in the notification subject, and set Reply-To when the
+  // "Email or phone" answer is an email address (a phone number can't be).
+  function fillEmailFields(form: HTMLFormElement) {
+    const value = (name: string) =>
+      form.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value.trim();
+    const subject = form.querySelector<HTMLInputElement>('input[name="subject"]')!;
+    const business = value('business');
+    subject.value = `${subject.dataset.fromPrefix} ${value('name')}${business ? ` (${business})` : ''}`;
+    const contact = value('contact');
+    const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    form.querySelector<HTMLInputElement>('input[name="email"]')!.value = looksLikeEmail
+      ? contact
+      : '';
+  }
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target as HTMLFormElement;
+    if (!form.matches('form[name="contact"]')) return;
+    event.preventDefault();
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const success = form.querySelector<HTMLElement>('.form-success')!;
+    const error = form.querySelector<HTMLElement>('.form-error')!;
+    success.hidden = true;
+    error.hidden = true;
+    button.disabled = true;
+    button.textContent = button.dataset.sending ?? '';
+    try {
+      fillEmailFields(form);
+      const fields = [...new FormData(form)].map(([name, value]) => [name, String(value)]);
+      const body = new URLSearchParams(fields);
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      if (!response.ok) throw new Error(`Form post failed: ${response.status}`);
+      form.reset();
+      success.hidden = false;
+    } catch {
+      error.hidden = false;
+    } finally {
+      button.disabled = false;
+      button.textContent = button.dataset.label ?? '';
+    }
+  });
+</script>

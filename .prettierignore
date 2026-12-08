@@ -1,0 +1,12 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+test-results/
+playwright-report/
+public/admin/
+tina/__generated__/
+.tina-build/
+tina/tina-lock.json
+# Written by the client through Tina, in its own JSON style.
+content/

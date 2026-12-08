@@ -1,0 +1,41 @@
+# Working on this repo
+
+A client site: Astro, with content in `content/*.json` (shaped for TinaCMS). The process below comes from README.md; follow it on every request.
+
+## How a change goes
+
+1. **Branch.** Never work on `main`. If on `main`, make a branch for the change first. Unrelated changes go on separate branches.
+2. **Small chunks.** One logical change at a time. When a chunk is done, stop and wait for Sean to commit before starting the next one.
+3. **Sean owns git history.** He stages, commits and writes every commit message, and he pushes branches and opens PRs. Never run `git add`, `git commit`, `git push` or `gh pr create`, and don't draft commit messages unless asked.
+4. **Tests with the change.** New behavior gets tests in `tests/` in the same chunk, never in a later pass.
+5. **Look for cleanups.** Point out shared components or inconsistencies the change touches; fix them only if they fit the chunk.
+6. **Run all three checks** (the same as CI) and report the results:
+   - `npm run format:check`
+   - `npm run check` (astro check: type-checks the tests too)
+   - `npm test` (runs in Playwright's Docker image, screenshots included)
+
+   If a change alters how a section looks, update the baselines with `npm run test:update-screenshots` and look at the new images before handing off.
+
+7. **Hand off.** Every completed code request ends with:
+   - What changed, with links to the files.
+   - The check results (and any expected failures, with why).
+   - **A manual test plan**: numbered steps saying where on the page to go, at what screen width, what to click and what should happen. Always include it, even for small changes.
+   - Which files make up the commit.
+8. **Keep the README current.** Tick off todos that are done; add new follow-ups under Future improvements.
+
+## Things to know
+
+- `npm test` needs Docker. `npm run test:local` runs without it (for `--ui` or `--headed`) and skips the screenshot tests, because text renders differently outside the container. CI (`.github/workflows/test.yml`) runs `npx playwright test` inside the same image.
+- The playwright image version (`scripts/playwright-docker.sh`, the workflow) must match `@playwright/test` in package.json. Tina (`tinacms`, `@tinacms/cli`, `@tinacms/astro`) is pinned exactly too, because `tina/validate.ts` relies on how it handles a refused save, which its docs don't promise; `tests/unit/tina.spec.ts` fails on a `^`. Upgrade on purpose, then save a bad email inside a panel in the editor: it should be refused and the panels should still open.
+- Measure related elements in one `evaluate` call: the page may still be scrolling to an anchor between separate measurements.
+- **Tina.** `npm run dev` runs Tina and Astro together (Astro can't run alone: the sections load through Tina's server), and `npm run dev:lan` is the same with Astro's `--host`, for trying the site on a phone. The editor is at `/admin`, which a small Vite plugin in `astro.config.mjs` redirects to `/admin/index.html#/~/` (the live preview). Fields live in `tina/collections.ts` and must mirror `src/content.schema.ts`, the Zod schemas the build uses; `tests/unit/tina.spec.ts` fails if any content key has no Tina field. `tina/validate.ts` runs those same schemas before every save and refuses anything the build would reject, because Tina's own `required` only checks fields on screen (never a panel that wasn't opened). Keep `content.schema.ts` free of `astro:` imports so Tina can load it, and give anything that may be left blank a default or a preprocess so it isn't refused. Fields are `required` unless marked otherwise, so the generated types aren't nullable. `content/` is in `.prettierignore` because Tina writes it in its own JSON style. When an AI agent runs `npm run dev`, clear `CLAUDECODE` and `AI_AGENT` or Astro backgrounds itself and Tina stops.
+- **Click-to-edit.** Every section is wrapped in a `<TinaIsland>` on its page and listed in `src/lib/islands.ts`, which loads its props through Tina's client (`src/lib/tina.ts`); mark elements with `data-tina-field={tinaField(...)}`, and add new sections to `tests/visual-editing.spec.ts`. The `<head>`, structured data and `llms.txt` still read `content/` through `src/lib/site.ts`. Section scripts must listen on `document` and look elements up each time, because the editor swaps in fresh copies of sections. One on-demand route (`/tina-island/[name]`) serves the editor.
+- **Photos.** Image fields hold a path under `src/`, like `/assets/images/about.jpg`, the way Tina's media manager writes them. Use the `image` helpers in `tina/collections.ts` and `src/content.schema.ts` (photo plus alt text), then `contentImage()` from `src/lib/images.ts` with Astro's `<Image>` and `widths`/`sizes`, so photos are resized at build time; a missing file fails the build. Built against Tina Cloud, the same field comes back as an `assets.tina.io` URL, which `src/lib/media.ts` maps back to the local file. Alt text comes from the content, never invented.
+- **Tina in builds.** `npm run build` runs `tinacms build --local` (ports 4100/9100) before Astro, and `npm run check` runs it with `--skip-indexing` first, since `astro check` needs the generated types in `tina/__generated__/` (gitignored). Both write the editor to `.tina-build/` (`TINA_PUBLIC_FOLDER`) so they never replace the one `npm run dev` serves from `public/admin/`. A build regenerates `tina/__generated__/client.ts` for its own port, so `npm run dev` passes Tina's dev address (`TINA_GRAPHQL_URL`) and `src/lib/tina.ts` uses that; a dev server started before a test run shows a bare "TypeError" page until it's restarted. No Tina credentials are needed for tests. Workers Builds runs `npm run build:cloudflare` instead, which builds the editor against Tina Cloud (`TINA_CLIENT_ID` and `TINA_TOKEN` are build variables in Cloudflare), and Tina Cloud saves commit straight to `main`. The Docker script and CI set `NODE_OPTIONS=--dns-result-order=ipv4first` for Tina's datalayer.
+- **Cloudflare.** The site is a Cloudflare Worker (`@astrojs/cloudflare`, `wrangler.jsonc`); built pages land in `dist/client/`. `public/_headers` and `public/_redirects` set the long cache, editor-only `noindex` and the `/admin` redirect. `astro preview` (and so `npm test`) runs the built Worker in Cloudflare's runtime and applies both files, so `tests/hosting.spec.ts` checks real responses. Static pages are built in Node (`prerenderEnvironment: 'node'`) so `sharp` works, and photos are resized at build time and served as built (`imageService` `compile`/`passthrough`): a page rendered on each request can't resize photos, so give it pre-built ones.
+- **Icons.** `public/favicon.svg` is the only icon file. `favicon.ico` and `apple-touch-icon.png` are endpoints (`src/pages/`) that render it with `sharp` at build time (`src/lib/icons.ts`), so don't add those files to `public/`. The starter's SVG carries a "Starter favicon" comment, which `check:launch` looks for.
+- **Accessibility.** `tests/a11y.spec.ts` runs axe's WCAG 2.2 AA checks on every page `tests/support/pages.ts` finds. It also fails when axe can't check text contrast, which happens inside any element with `::before`/`::after`, so draw decorations as `aria-hidden` elements instead. Mockup colors aren't automatically AA: check them when swapping in a client's palette.
+- **Astro drops line breaks between an element or expression and the text after it** once Prettier wraps them (in the demos it ran "Digital.Half Moon" and "PA19046" together). Join pieces in one template string (``{`${town}, ${state} ${zip}`}``) or end the line with `{' '}`, and test the exact text. `Footer.astro` and `Contact.astro` already end lines with `{' '}` for this.
+- `npm run check:live` checks the deployed site (the /admin redirect, the Tina Cloud editor, editor-only noindex, the long cache); its checks are unit-tested against made-up responses in `tests/unit/check-live.spec.ts`. Like `check:launch`, it isn't part of the checks above.
+- `npm run check:launch` fails while starter placeholders remain. That's expected until launch, so it isn't part of the checks above.
+- Copy is in the client's voice. Record whether that's "I" or "we" here at kickoff. Don't invent facts about the client: no made-up reviews, client counts or credentials.

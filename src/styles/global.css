@@ -1,0 +1,166 @@
+/* Design tokens and base styles. Change these first for each client.
+   --heading and --body (fonts) are set by Astro's <Font> components. */
+:root {
+  /* E-ink starter palette: grayscale paper and ink. Swap in the client's
+     mockup colors here; components only use these tokens. */
+  --paper: #f5f5f0;
+  --panel: #e9e9e4; /* soft panel ground */
+  --ink: #1a1a1a;
+  --muted-text: #4d4d4d; /* secondary text, 7:1 on paper */
+  --rule: #cfcfca;
+  --accent: #1a1a1a; /* links, focus and buttons on light grounds */
+  --accent-hover: #4d4d4d;
+  --on-accent: #f5f5f0; /* text on accent buttons */
+  --dark: #262626; /* header, hero, contact */
+  --dark-deep: #1a1a1a; /* footer, form fields, contact card */
+  --dark-heading: #f5f5f0; /* headings, links and labels on dark grounds */
+  --dark-text: #e3e3de; /* body text on dark grounds */
+  --dark-muted: #b8b8b3; /* secondary text on dark grounds, 7:1 */
+  --dark-line: #6b6b6b; /* borders on dark grounds, 3:1 */
+  --dark-accent: #f5f5f0; /* buttons on dark grounds */
+  --dark-accent-hover: #d6d6d1;
+  --dark-on-accent: #1a1a1a;
+  --highlight: #ffffff; /* hover and focus, used only on dark grounds */
+  --dark-error: #ffb4a9; /* form error text on dark grounds */
+  /* Sticky header heights, from Header.astro. Keep in step if it changes.
+     Full: logo area (72px, 54px on phones) + 16px padding top and bottom.
+     Compact (below 900px, once scrolled): tallest of the 40px logo and the
+     Menu button (44px, 38px on phones) + 8px padding top and bottom. */
+  --header-height-full: 104px;
+  --header-height-compact: 60px;
+  --header-height: var(--header-height-full);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  :root {
+    --header-height-full: 86px;
+    --header-height-compact: 56px;
+  }
+}
+@media (max-width: 900px) {
+  :root:has(.top.compact) {
+    --header-height: var(--header-height-compact);
+  }
+}
+html {
+  scroll-behavior: smooth;
+  /* Anchor jumps and keyboard focus land below the sticky header, not under
+     it (WCAG 2.2 Focus Not Obscured). */
+  scroll-padding-top: var(--header-height);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* Dark sections: header, hero, contact */
+.on-dark {
+  background: var(--dark);
+  color: var(--dark-text);
+  --accent: var(--dark-accent);
+  --accent-hover: var(--dark-accent-hover);
+  --on-accent: var(--dark-on-accent);
+}
+.on-dark :is(h1, h2) {
+  color: var(--dark-heading);
+}
+.on-dark :focus-visible {
+  outline-color: var(--highlight);
+}
+/* Standard vertical rhythm for content sections */
+.section {
+  padding: 88px 0 24px;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+h1,
+h2,
+h3 {
+  font-family: var(--heading);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+}
+h2 {
+  font-size: clamp(2rem, 3.8vw, 3rem);
+}
+h3 {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+p {
+  margin: 0;
+}
+.lede {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  max-width: 34em;
+}
+/* Intro paragraph directly under a section heading */
+h2 + .lede {
+  margin-top: 18px;
+}
+.muted {
+  color: var(--muted-text);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 22px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 1rem/1.2 var(--body);
+  text-decoration: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+.button.ghost {
+  background: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.button.ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+/* <TinaIsland> wrappers (src/lib/islands.ts): no box of their own, so the
+   sections lay out exactly as if they weren't there. */
+.tina-island {
+  display: contents;
+}

@@ -1,0 +1,299 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { SiteQuery } from '../../tina/__generated__/types';
+import Logo from './Logo.astro';
+
+// Inside a <TinaIsland> on every page (src/lib/islands.ts).
+interface Props {
+  site: SiteQuery['site'];
+  /** Just the logo, linking home: for pages other than the home page, where
+      the nav's #section links wouldn't go anywhere. */
+  minimal?: boolean;
+}
+
+const { site, minimal = false } = Astro.props;
+const { name, nav } = site;
+// The editor re-renders the header at /tina-island/header, so there the logo
+// links to / and no link is marked current. Visitors never see that version.
+const { pathname } = Astro.url;
+---
+
+<header class="top on-dark">
+  <div class="wrap">
+    <a
+      class="mark"
+      href={pathname === '/' ? '#top' : '/'}
+      aria-label={`${name}, home`}
+      data-tina-field={tinaField(site, 'name')}
+    >
+      <Logo name={name} />
+    </a>
+    {!minimal && (
+      <>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="main-nav"
+          data-label-closed={nav.toggle.closed}
+          data-label-open={nav.toggle.open}
+          data-tina-field={tinaField(nav, 'toggle')}
+        >
+          {/* Two bars that turn into an X when open; the word is the accessible name. */}
+          <span class="menu-icon" aria-hidden="true">
+            <i></i>
+            <i></i>
+          </span>
+          <span class="menu-label">{nav.toggle.closed}</span>
+        </button>
+        <nav class="nav" id="main-nav" aria-label="Main">
+          {nav.links.map((link) => (
+            <a
+              href={link.href}
+              aria-current={link.href === pathname ? 'page' : undefined}
+              data-tina-field={tinaField(link)}
+            >
+              {link.label}
+            </a>
+          ))}
+          <a class="button" href={nav.cta.href} data-tina-field={tinaField(nav, 'cta')}>
+            {nav.cta.label}
+          </a>
+        </nav>
+      </>
+    )}
+  </div>
+</header>
+
+<script>
+  // Tina's editor swaps in a fresh copy of the header as it's edited, so this
+  // looks the header up each time and listens on the document, not on the
+  // elements themselves.
+  const header = () => document.querySelector<HTMLElement>('header.top');
+
+  // Below 900px the header slims down once the page is scrolled (sizes are in
+  // the CSS). 50px is past the point where the shorter bar could leave a gap
+  // above the hero, at every width.
+  const COMPACT_AFTER = 50;
+  const updateCompact = () => header()?.classList.toggle('compact', window.scrollY > COMPACT_AFTER);
+  updateCompact();
+  window.addEventListener('scroll', updateCompact, { passive: true });
+
+  // Phone menu: the logo and Menu button share one line; the links drop down
+  // below. The button is hidden above 900px, where the nav is always shown.
+  // (The minimal header has no menu.)
+  function setOpen(open: boolean) {
+    const top = header();
+    const button = top?.querySelector<HTMLButtonElement>('.menu-toggle');
+    if (!top || !button) return;
+    const { labelOpen = 'Close', labelClosed = 'Menu' } = button.dataset;
+    top.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('.menu-label')!.textContent = open ? labelOpen : labelClosed;
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('header.top .menu-toggle')) {
+      setOpen(!header()!.classList.contains('open'));
+    } else if (target.closest('header.top .nav a')) {
+      // Following a link closes the menu so the page underneath is visible.
+      setOpen(false);
+    }
+  });
+
+  // Escape closes it; if focus was in the menu, hand it back to the button.
+  document.addEventListener('keydown', (event) => {
+    const top = header();
+    if (event.key !== 'Escape' || !top?.classList.contains('open')) return;
+    const focusWasInside = top.contains(document.activeElement);
+    setOpen(false);
+    if (focusWasInside) top.querySelector<HTMLButtonElement>('.menu-toggle')!.focus();
+  });
+</script>
+
+<style>
+  /* Stays at the top while scrolling so the nav and "Get a free review" are
+     always in reach. Its height is mirrored in --header-height (global.css). */
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    color: var(--dark-heading);
+  }
+  .top .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 28px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  /* Fixed heights so the sticky header stays in step with --header-height,
+     whatever the logo is. */
+  .mark {
+    display: flex;
+    align-items: center;
+    color: var(--dark-heading);
+    text-decoration: none;
+  }
+  .mark {
+    height: 72px;
+  }
+  @media (max-width: 640px) {
+    .mark {
+      height: 54px;
+    }
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 26px;
+  }
+  .nav a {
+    color: var(--dark-heading);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .nav a:hover {
+    color: var(--highlight);
+  }
+  .nav .button {
+    color: var(--on-accent);
+  }
+  .menu-toggle {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    .top .wrap {
+      flex-wrap: nowrap;
+      position: relative;
+    }
+    .mark {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      min-height: 44px;
+      padding: 10px 16px 10px 14px;
+      background: transparent;
+      color: var(--dark-heading);
+      font: 600 1rem/1 var(--body);
+      border: 2px solid var(--highlight);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .menu-toggle:hover,
+    .top.open .menu-toggle {
+      background: var(--highlight);
+      color: var(--dark);
+    }
+    /* Two bars, 6px apart. Open: each moves to the middle and turns 45deg,
+       making an X. Bars use currentColor so they follow the label color. */
+    .menu-icon {
+      position: relative;
+      width: 18px;
+      height: 8px;
+    }
+    .menu-icon i {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform 0.2s ease;
+    }
+    .menu-icon i:first-child {
+      top: 0;
+    }
+    .menu-icon i:last-child {
+      bottom: 0;
+    }
+    .top.open .menu-icon i:first-child {
+      transform: translateY(3px) rotate(45deg);
+    }
+    .top.open .menu-icon i:last-child {
+      transform: translateY(-3px) rotate(-45deg);
+    }
+    .nav {
+      display: none;
+      position: absolute;
+      z-index: 20;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 8px max(16px, env(safe-area-inset-left, 0px)) 20px;
+      background: var(--dark);
+      border-top: 1px solid color-mix(in srgb, var(--dark-heading) 15%, transparent);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.35);
+    }
+    .top.open .nav {
+      display: flex;
+    }
+    .nav a {
+      padding: 12px 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--dark-heading) 10%, transparent);
+    }
+    .nav .button {
+      justify-content: center;
+      margin-top: 14px;
+      border-bottom: 0;
+    }
+
+    /* Compact header once scrolled (class set by the script below). The bar
+       gets shorter, and margin-bottom makes up the difference so the header's
+       space on the page never changes and the content below doesn't jump. */
+    .top,
+    .top .wrap,
+    .mark {
+      transition-duration: 0.2s;
+      transition-timing-function: ease;
+    }
+    .top {
+      transition-property: margin-bottom;
+    }
+    .top .wrap {
+      transition-property: padding;
+    }
+    .mark {
+      transition-property: height;
+    }
+    .top.compact {
+      margin-bottom: calc(var(--header-height-full) - var(--header-height-compact));
+    }
+    .top.compact .wrap {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .top.compact .mark {
+      height: 40px;
+    }
+  }
+  /* Phones: a slightly shorter Menu button, still well above the 24px minimum
+     tap target (WCAG 2.2 AA). Sets the compact header to 56px. */
+  @media (max-width: 640px) {
+    .menu-toggle {
+      min-height: 38px;
+      padding: 7px 12px 7px 11px;
+      gap: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .top,
+    .top .wrap,
+    .mark,
+    .menu-icon i {
+      transition: none;
+    }
+  }
+</style>

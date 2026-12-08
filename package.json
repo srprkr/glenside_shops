@@ -1,0 +1,42 @@
+{
+  "name": "client-site-starter",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "TINA_GRAPHQL_URL=http://localhost:4001/graphql tinacms dev -c \"astro dev --force\"",
+    "dev:lan": "TINA_GRAPHQL_URL=http://localhost:4001/graphql tinacms dev -c \"astro dev --force --host\"",
+    "build": "TINA_PUBLIC_FOLDER=.tina-build tinacms build --local --skip-cloud-checks --port 4100 --datalayer-port 9100 -c \"astro build\"",
+    "build:cloudflare": "tinacms build -c \"astro build\"",
+    "preview": "astro preview",
+    "check": "TINA_PUBLIC_FOLDER=.tina-build tinacms build --local --skip-cloud-checks --port 4100 --datalayer-port 9100 --skip-indexing && astro check",
+    "test": "sh scripts/playwright-docker.sh npx playwright test",
+    "test:local": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:update-screenshots": "sh scripts/playwright-docker.sh npx playwright test tests/visual.spec.ts --update-snapshots",
+    "check:launch": "node scripts/check-launch.mjs",
+    "check:live": "node scripts/check-live.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
+    "astro": "^7.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.4",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.64.1",
+    "@tinacms/astro": "0.8.0",
+    "@tinacms/cli": "4.0.4",
+    "@types/node": "^26.6.6",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
+    "tinacms": "3.15.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.166.0"
+  },
+  "version": "0.0.0"
+}

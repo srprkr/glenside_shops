@@ -1,0 +1,38 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery } from '../../tina/__generated__/types';
+
+// Inside a <TinaIsland> (src/lib/islands.ts), so each part can be clicked to edit.
+interface Props {
+  hero: HomeQuery['home']['hero'];
+}
+
+const { hero } = Astro.props;
+---
+
+<section class="hero on-dark">
+  <div class="wrap">
+    <h1 data-tina-field={tinaField(hero, 'heading')}>{hero.heading}</h1>
+    <p class="lede" data-tina-field={tinaField(hero, 'lede')}>
+      {hero.lede}
+    </p>
+    <a class="button" href={hero.cta.href} data-tina-field={tinaField(hero, 'cta')}>
+      {hero.cta.label}
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 56px 0 88px;
+  }
+  .hero .lede {
+    margin: 24px 0 32px;
+    color: var(--dark-muted);
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding: 40px 0 64px;
+    }
+  }
+</style>

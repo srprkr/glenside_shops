@@ -1,0 +1,55 @@
+{
+  "name": "Business Name",
+  "themeColor": "#262626",
+  "businessType": "LocalBusiness",
+  "seo": {
+    "title": "Service in Town, ST | Business Name",
+    "description": "One or two sentences about what this business does and where. Keep it under 120 characters.",
+    "imageAlt": "Business Name: a short description of the share image."
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Services",
+        "href": "#services"
+      },
+      {
+        "label": "About",
+        "href": "#about"
+      }
+    ],
+    "cta": {
+      "label": "Get in touch",
+      "href": "#contact"
+    },
+    "toggle": {
+      "closed": "Menu",
+      "open": "Close"
+    }
+  },
+  "contact": {
+    "person": "Contact Person",
+    "phone": "215-555-0100",
+    "email": "hello@example.com"
+  },
+  "social": [
+    {
+      "network": "facebook",
+      "label": "Business Name on Facebook",
+      "href": "https://www.facebook.com/example"
+    },
+    {
+      "network": "instagram",
+      "label": "Business Name on Instagram",
+      "href": "https://www.instagram.com/example"
+    }
+  ],
+  "address": {
+    "locality": "Town",
+    "region": "ST",
+    "country": "US"
+  },
+  "areaServed": ["Town", "Next Town"],
+  "legalName": "Business Name LLC",
+  "location": "Town, State"
+}

@@ -1,0 +1,60 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { getSite } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keep this page out of search results (e.g. /thanks). */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// Link-preview image (replace public/og-image.png). Social sites need an
+// absolute URL.
+const shareImage = new URL('/og-image.png', Astro.site);
+const { name, themeColor, seo } = await getSite();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={themeColor} />
+    {/* Safari on iPhone turns phone numbers in the text into links in its own
+        style. Phone numbers are linked on purpose with tel: instead. */}
+    <meta name="format-detection" content="telephone=no" />
+
+    {/* SVG for modern browsers, .ico for older ones, and an opaque PNG for
+        iPhone home screens. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seo.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--heading" preload />
+    <Font cssVariable="--body" preload />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

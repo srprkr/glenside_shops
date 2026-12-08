@@ -1,0 +1,20 @@
+---
+// The client's name as a placeholder logo. Swap in their real logo here, as an
+// outlined SVG (import it from src/assets) so it doesn't depend on web fonts.
+// Decorative: the parent link carries the accessible name.
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="wordmark" aria-hidden="true">
+  {name}
+</span>
+
+<style>
+  .wordmark {
+    font: 700 1.4rem/1.1 var(--heading);
+  }
+</style>

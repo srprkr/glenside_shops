@@ -1,0 +1,51 @@
+---
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { getSite } from '../lib/site';
+import { loadIsland, WRAPPER } from '../lib/islands';
+import { businessSchema, toJsonLd } from '../lib/structured-data';
+
+const site = await getSite();
+const { seo } = site;
+const structuredData = toJsonLd(businessSchema(site, Astro.site!));
+const [header, hero, services, about, contact, footer] = await Promise.all([
+  loadIsland.header(),
+  loadIsland.hero(),
+  loadIsland.services(),
+  loadIsland.about(),
+  loadIsland.contact(),
+  loadIsland.footer(),
+]);
+---
+
+<Layout title={seo.title} description={seo.description}>
+  <script slot="head" type="application/ld+json" set:html={structuredData} />
+  {/* Click-to-edit sections (src/lib/islands.ts). The hero is primary: the
+      editor opens the home page's document first. */}
+  <TinaIsland name="header" wrapper={WRAPPER}>
+    <Header {...header} />
+  </TinaIsland>
+  <main id="top">
+    <TinaIsland name="hero" wrapper={WRAPPER} primary>
+      <Hero {...hero} />
+    </TinaIsland>
+    <TinaIsland name="services" wrapper={WRAPPER}>
+      <Services {...services} />
+    </TinaIsland>
+    <TinaIsland name="about" wrapper={WRAPPER}>
+      <About {...about} />
+    </TinaIsland>
+    <TinaIsland name="contact" wrapper={WRAPPER}>
+      <Contact {...contact} />
+    </TinaIsland>
+  </main>
+  <TinaIsland name="footer" wrapper={WRAPPER}>
+    <Footer {...footer} />
+  </TinaIsland>
+</Layout>

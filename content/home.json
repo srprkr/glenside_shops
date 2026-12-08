@@ -1,0 +1,67 @@
+{
+  "hero": {
+    "heading": "A clear headline about what this business does for its customers",
+    "lede": "A sentence or two that says who this is for and why they should pick this business over the others nearby.",
+    "cta": {
+      "label": "Get in touch",
+      "href": "#contact"
+    }
+  },
+  "services": {
+    "heading": "Services",
+    "lede": "A short line introducing what's offered.",
+    "items": [
+      {
+        "title": "First service",
+        "text": "What it is and who it's for."
+      },
+      {
+        "title": "Second service",
+        "text": "What it is and who it's for."
+      },
+      {
+        "title": "Third service",
+        "text": "What it is and who it's for."
+      }
+    ]
+  },
+  "about": {
+    "heading": "About",
+    "lede": "Who runs this business, and why they care about the work.",
+    "body": "A little more of the story: how long they've been at it, where they're based and what customers can expect.",
+    "image": {
+      "src": "/assets/images/about.jpg",
+      "alt": "A placehlder for a photo of the business owner at work."
+    }
+  },
+  "contact": {
+    "heading": "Get in touch",
+    "lede": "Say how quickly replies usually come back.",
+    "form": {
+      "nameLabel": "Your name",
+      "businessLabel": "Business name",
+      "contactLabel": "Email or phone",
+      "messageLabel": "How can we help?",
+      "submitLabel": "Send message",
+      "sendingLabel": "Sending…",
+      "success": "Thanks! We got your message and will reply soon.",
+      "error": "Sorry, that didn't send. Please call or email us directly:",
+      "emailSubject": {
+        "fromPrefix": "Website | Contact from",
+        "fallback": "Website | Contact form entry (%{submissionId})"
+      }
+    },
+    "thanks": {
+      "title": "Thanks | Business Name",
+      "heading": "Thanks, we got your message",
+      "text": "We'll reply soon. If it's urgent, call or email us directly.",
+      "backLabel": "Back to the homepage"
+    }
+  },
+  "notFound": {
+    "title": "Page not found | Business Name",
+    "heading": "We can't find that page",
+    "text": "The link may be old or mistyped. The homepage has our services and contact details.",
+    "backLabel": "Back to the homepage"
+  }
+}

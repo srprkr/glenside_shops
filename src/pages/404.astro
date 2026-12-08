@@ -1,0 +1,15 @@
+---
+// Netlify serves this for any address that doesn't exist, with a 404 status.
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import ShortPage from '../layouts/ShortPage.astro';
+import ShortMessage from '../components/ShortMessage.astro';
+import { loadIsland, WRAPPER } from '../lib/islands';
+
+const notFound = await loadIsland.notFound();
+---
+
+<ShortPage title={notFound.page.title}>
+  <TinaIsland name="notFound" wrapper={WRAPPER} primary>
+    <ShortMessage {...notFound} />
+  </TinaIsland>
+</ShortPage>

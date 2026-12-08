@@ -1,0 +1,44 @@
+---
+// A short message page kept out of search: /thanks and the 404 page. The page
+// puts its message (ShortMessage.astro, in a <TinaIsland>) in the slot.
+import TinaIsland from '@tinacms/astro/TinaIsland.astro';
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getSite } from '../lib/site';
+import { loadIsland, WRAPPER } from '../lib/islands';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const { seo } = await getSite();
+const [header, footer] = await Promise.all([loadIsland.header(true), loadIsland.footer()]);
+---
+
+<Layout title={title} description={seo.description} noindex>
+  <TinaIsland name="header" params={{ minimal: 1 }} wrapper={WRAPPER}>
+    <Header {...header} />
+  </TinaIsland>
+  <main id="top" class="short on-dark">
+    <slot />
+  </main>
+  <TinaIsland name="footer" wrapper={WRAPPER}>
+    <Footer {...footer} />
+  </TinaIsland>
+</Layout>
+
+<style>
+  /* Fill the window so the footer sits at the bottom. These global rules only
+     ship with these pages. */
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .short {
+    flex: 1;
+    padding: 96px 0 120px;
+  }
+</style>
