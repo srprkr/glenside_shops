@@ -1,0 +1,25 @@
+{
+  "name": "Keswick Letterpress",
+  "area": "keswick",
+  "category": "Art & paper",
+  "address": "Keswick Ave",
+  "blurb": "Cards and prints set by hand on a 1920s press. Saturday workshops, six people at a time.",
+  "hours": {
+    "mon": "",
+    "tue": "",
+    "wed": "10:00-18:00",
+    "thu": "10:00-20:00",
+    "fri": "10:00-20:00",
+    "sat": "10:00-18:00",
+    "sun": "12:00-17:00"
+  },
+  "photo": {
+    "src": "/assets/images/keswick-letterpress.jpg",
+    "alt": "Watercolour paints and brushes on a table"
+  },
+  "phone": "",
+  "website": "",
+  "stop": 3,
+  "mapX": 70.6,
+  "mapY": 47.3
+}

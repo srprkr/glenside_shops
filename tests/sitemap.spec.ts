@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const SITE = 'https://example.com'; // `site` in astro.config.mjs
+const SITE = 'https://glensideshops.com'; // `site` in astro.config.mjs
 
 test.describe('sitemap and robots.txt', () => {
   test('robots.txt allows crawling and points to the sitemap', async ({ request }) => {

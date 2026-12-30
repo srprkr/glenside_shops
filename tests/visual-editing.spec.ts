@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // Each page's editable sections in <main>, in order; the first is primary.
 const pageIslands: [string, string[]][] = [
-  ['/', ['hero', 'services', 'about', 'contact']],
+  ['/', ['hero', 'moods', 'walk', 'shops', 'events', 'contact']],
   ['/thanks/', ['thanks']],
   ['/no-such-page', ['notFound']],
 ];
@@ -54,14 +54,19 @@ test('fields are marked so clicking them opens the right one', async ({ page }) 
     ['header .nav a >> nth=0', 'site.nav.links.0'],
     ['header .nav .button', 'site.nav.cta'],
     ['.hero h1', 'home.hero.heading'],
-    ['#services h3 >> nth=1', 'home.services.items.1.title'],
-    ['#about .body', 'home.about.body'],
-    ['#about figure', 'home.about.image'],
+    ['.demo-bar', 'home.demo'],
+    ['.hero .kicker', 'home.hero.kicker'],
+    ['.hero .photo', 'home.hero.photo'],
+    ['.moods .tile strong >> nth=1', 'home.moods.items.1.title'],
+    ['#tab-easton', 'home.walk.areas.easton.label'],
+    ['#walk .map-note >> nth=0', 'home.walk.mapNote'],
+    ['#shops h2', 'home.shops.heading'],
+    ['#events-heading', 'home.events.heading'],
+    ['#list h2', 'home.listing.heading'],
     ['#contact h2', 'home.contact.heading'],
     ['label[for="f-name"] span', 'home.contact.form.nameLabel'],
     ['#contact .who', 'site.contact.person'],
-    ['#contact .social li >> nth=0', 'site.social.0'],
-    ['footer span span >> nth=0', 'site.legalName'],
+    ['footer p >> nth=0', 'site.footer.note'],
   ]) {
     await expect(page.locator(selector), selector).toHaveAttribute(
       'data-tina-field',
@@ -136,8 +141,33 @@ test('the contact form still sends in place after the editor swaps in a fresh co
   });
   await page.getByLabel('Your name').fill('Pat Example');
   await page.getByLabel('Email or phone').fill('pat@example.com');
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByRole('button', { name: 'Send request' }).click();
   await expect(page.locator('form[name="contact"] .form-success')).toBeVisible();
   await expect(page).toHaveURL(/\/(#.*)?$/);
   expect(posted).toBe(true);
+});
+
+test('tabs, category buttons and hours still work after the editor swaps in fresh copies', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-12T15:00:00-05:00'));
+  await page.goto('/');
+  // A fresh copy arrives with its statuses unfilled, as the server renders it.
+  await page.evaluate(() => {
+    for (const selector of ['#walk', '#shops']) {
+      const section = document.querySelector(selector)!;
+      const copy = section.cloneNode(true) as Element;
+      for (const status of copy.querySelectorAll<HTMLElement>('[data-hours]')) {
+        status.hidden = true;
+        status.textContent = '';
+      }
+      section.replaceWith(copy);
+    }
+  });
+  await expect(page.locator('#marquee-books .status')).toHaveText('Open till 6pm');
+  await page.getByRole('tab', { name: /Easton Road/ }).click();
+  await expect(page.locator('#panel-easton')).toBeVisible();
+  await page.getByRole('button', { name: 'Music', exact: true }).click();
+  await expect(page.locator('#marquee-books')).toBeHidden();
+  await expect(page.locator('#second-act-records')).toBeVisible();
 });

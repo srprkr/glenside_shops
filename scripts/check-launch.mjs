@@ -18,6 +18,8 @@ const PLACEHOLDERS = [
   'First service',
   'A clear headline',
   'A placeholder for a photo',
+  // The demo bar (content/home.json), shown while the shops are samples.
+  'sample shops and stock photos',
   // In public/favicon.svg; any replacement drops it.
   'Starter favicon',
   // The Worker's name in wrangler.jsonc.
@@ -35,7 +37,9 @@ const files = [
   'astro.config.mjs',
   'wrangler.jsonc',
   'public/favicon.svg',
-  ...readdirSync('content').map((file) => `content/${file}`),
+  ...readdirSync('content', { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => `content/${file}`),
 ];
 for (const file of files) {
   const lines = readFileSync(file, 'utf8').split('\n');

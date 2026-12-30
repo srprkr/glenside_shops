@@ -1,0 +1,43 @@
+---
+// One mural slot for the commissioned art. Save a file named after the slot in
+// src/assets/art/ (e.g. src/assets/art/hero-corner-bl.svg) and rebuild: it
+// shows here. The slots are positioned over the page, taking no space of
+// their own, so adding art needs no relayout. Empty ones aren't displayed
+// (outside #slots), so they never sit over buttons and text for nothing.
+// Slot names and sizes are in refs/glenside-shops-handoff/HANDOFF.md
+// (section 5); the rules are at the bottom of global.css. Add #slots to the
+// address to see every slot outlined.
+const art = import.meta.glob<string>('../assets/art/*.{svg,png,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const url = Object.entries(art).find(
+  ([path]) =>
+    path
+      .split('/')
+      .pop()!
+      .replace(/\.\w+$/, '') === name,
+)?.[1];
+---
+
+<div
+  class:list={['art-slot', `slot-${name}`, { empty: !url }]}
+  data-slot={name}
+  aria-hidden="true"
+  style={url ? `background-image: url(${url})` : undefined}
+></div>
+
+<script>
+  // Add #slots to the address to outline every slot (for the artist).
+  const showSlots = () =>
+    document.documentElement.classList.toggle('show-slots', location.hash === '#slots');
+  showSlots();
+  window.addEventListener('hashchange', showSlots);
+</script>

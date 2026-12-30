@@ -1,33 +1,50 @@
 ---
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
 import Layout from '../layouts/Layout.astro';
+import DemoBar from '../components/DemoBar.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Services from '../components/Services.astro';
-import About from '../components/About.astro';
+import Moods from '../components/Moods.astro';
+import WalkMap from '../components/WalkMap.astro';
+import ShopList from '../components/ShopList.astro';
+import Events from '../components/Events.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import ArtSlot from '../components/ArtSlot.astro';
 import { getSite } from '../lib/site';
 import { loadIsland, WRAPPER } from '../lib/islands';
-import { businessSchema, toJsonLd } from '../lib/structured-data';
+import { shopId } from '../lib/guide';
+import { guideSchema, toJsonLd } from '../lib/structured-data';
 
 const site = await getSite();
 const { seo } = site;
-const structuredData = toJsonLd(businessSchema(site, Astro.site!));
-const [header, hero, services, about, contact, footer] = await Promise.all([
+const [demo, header, hero, moods, walk, shops, events, contact, footer] = await Promise.all([
+  loadIsland.demo(),
   loadIsland.header(),
   loadIsland.hero(),
-  loadIsland.services(),
-  loadIsland.about(),
+  loadIsland.moods(),
+  loadIsland.walk(),
+  loadIsland.shops(),
+  loadIsland.events(),
   loadIsland.contact(),
   loadIsland.footer(),
 ]);
+const structuredData = toJsonLd(
+  guideSchema(
+    site,
+    shops.shops.map((shop) => ({ ...shop, slug: shopId(shop) })),
+    Astro.site!,
+  ),
+);
 ---
 
 <Layout title={seo.title} description={seo.description}>
   <script slot="head" type="application/ld+json" set:html={structuredData} />
   {/* Click-to-edit sections (src/lib/islands.ts). The hero is primary: the
       editor opens the home page's document first. */}
+  <TinaIsland name="demo" wrapper={WRAPPER}>
+    <DemoBar {...demo} />
+  </TinaIsland>
   <TinaIsland name="header" wrapper={WRAPPER}>
     <Header {...header} />
   </TinaIsland>
@@ -35,11 +52,21 @@ const [header, hero, services, about, contact, footer] = await Promise.all([
     <TinaIsland name="hero" wrapper={WRAPPER} primary>
       <Hero {...hero} />
     </TinaIsland>
-    <TinaIsland name="services" wrapper={WRAPPER}>
-      <Services {...services} />
-    </TinaIsland>
-    <TinaIsland name="about" wrapper={WRAPPER}>
-      <About {...about} />
+    <div class="guide">
+      <ArtSlot name="edge-left" />
+      <ArtSlot name="edge-right" />
+      <TinaIsland name="moods" wrapper={WRAPPER}>
+        <Moods {...moods} />
+      </TinaIsland>
+      <TinaIsland name="walk" wrapper={WRAPPER}>
+        <WalkMap {...walk} />
+      </TinaIsland>
+      <TinaIsland name="shops" wrapper={WRAPPER}>
+        <ShopList {...shops} />
+      </TinaIsland>
+    </div>
+    <TinaIsland name="events" wrapper={WRAPPER}>
+      <Events {...events} />
     </TinaIsland>
     <TinaIsland name="contact" wrapper={WRAPPER}>
       <Contact {...contact} />
@@ -49,3 +76,10 @@ const [header, hero, services, about, contact, footer] = await Promise.all([
     <Footer {...footer} />
   </TinaIsland>
 </Layout>
+
+<style>
+  /* Holds the edge art slots beside the cream sections. */
+  .guide {
+    position: relative;
+  }
+</style>

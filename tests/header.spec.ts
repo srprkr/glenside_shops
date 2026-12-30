@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const links = ['Services', 'About', 'Get in touch'];
+const links = ['Walking map', 'Shops', 'This month', 'List your shop'];
 
 test.describe('header', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,9 +8,17 @@ test.describe('header', () => {
   });
 
   test('logo links home with an accessible name', async ({ page }) => {
-    const logo = page.getByRole('link', { name: 'Business Name, home' });
+    const logo = page.getByRole('link', { name: 'Glenside Shops, home' });
     await expect(logo).toHaveAttribute('href', '#top');
     await expect(logo).toBeVisible();
+  });
+
+  // Outlined, so it looks the same before the web fonts load (or if they don't).
+  test('logo is an outlined SVG that takes the header text color', async ({ page }) => {
+    const svg = page.getByRole('link', { name: 'Glenside Shops, home' }).locator('svg');
+    await expect(svg).toHaveCount(1);
+    await expect(svg.locator('text')).toHaveCount(0);
+    await expect(svg.locator('g[fill="currentColor"] path')).toHaveCount(1);
   });
 
   test('main nav has the section links and the contact button', async ({ page }) => {
@@ -22,8 +30,8 @@ test.describe('header', () => {
       );
     }
     await expect(
-      nav.getByRole('link', { name: 'Get in touch', includeHidden: true }),
-    ).toHaveAttribute('href', '#contact');
+      nav.getByRole('link', { name: 'List your shop', includeHidden: true }),
+    ).toHaveAttribute('href', '#list');
   });
 
   test('desktop shows the nav and hides the Menu button', async ({ page, isMobile }) => {
@@ -43,7 +51,7 @@ test.describe('header', () => {
 
   test('logo fits on one line beside the Menu button on phones', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'phone layout only');
-    const logo = await page.getByRole('link', { name: 'Business Name, home' }).boundingBox();
+    const logo = await page.getByRole('link', { name: 'Glenside Shops, home' }).boundingBox();
     const menu = await page.getByRole('button', { name: 'Menu' }).boundingBox();
     expect(logo && menu).toBeTruthy();
     expect(logo!.x + logo!.width).toBeLessThanOrEqual(menu!.x);
@@ -96,10 +104,10 @@ test.describe('phone menu', () => {
     await page.getByRole('button', { name: 'Menu' }).click();
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'About' })
+      .getByRole('link', { name: 'Shops' })
       .click();
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden();
-    await expect(page).toHaveURL(/#about$/);
+    await expect(page).toHaveURL(/#shops$/);
   });
 
   test('Escape closes it and returns focus to the button', async ({ page }) => {

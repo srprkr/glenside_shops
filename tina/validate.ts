@@ -43,6 +43,8 @@ function describe(issue: Issue): string {
       return `${issue.exact ? 'exactly' : 'at least'} ${count(issue.minimum)}`;
     case 'invalid_format':
       return 'not in the right format';
+    case 'invalid_value':
+      return 'pick one of the options';
     case 'custom':
       return issue.message;
     default:

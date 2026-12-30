@@ -1,0 +1,28 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery } from '../../tina/__generated__/types';
+
+// A thin bar above the header while the shops are samples. Blank hides it.
+// Inside a <TinaIsland> (src/lib/islands.ts).
+interface Props {
+  home: HomeQuery['home'];
+}
+
+const { home } = Astro.props;
+---
+
+{home.demo && (
+  <p class="demo-bar" data-tina-field={tinaField(home, 'demo')}>
+    {home.demo}
+  </p>
+)}
+
+<style>
+  .demo-bar {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 6px 16px;
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+import { Image } from 'astro:assets';
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery } from '../../tina/__generated__/types';
+import { contentImage } from '../lib/images';
+import { DAYS, DAY_LABELS, formatDay } from '../lib/hours';
+import { directionsUrl, shopId, type Area, type Shop } from '../lib/guide';
+
+// One shop: photo, category, its number on the map, write-up, hours and links.
+// Each field opens that shop's document in the editor.
+interface Props {
+  shop: Shop;
+  areas: HomeQuery['home']['walk']['areas'];
+  town: string;
+}
+
+const { shop, areas, town } = Astro.props;
+const area = areas[shop.area as Area];
+const telHref = shop.phone ? `tel:+1${shop.phone.replace(/\D/g, '')}` : undefined;
+---
+
+<article
+  class={`card ${shop.area}`}
+  id={shopId(shop)}
+  data-category={shop.category}
+  data-name={shop.name}
+>
+  <div class="ph" data-tina-field={tinaField(shop, 'photo')}>
+    <Image
+      src={contentImage(shop.photo.src)}
+      alt={shop.photo.alt}
+      widths={[400, 600, 800]}
+      sizes="(max-width: 640px) calc(100vw - 40px), 380px"
+    />
+    <span class="tag" data-tina-field={tinaField(shop, 'category')}>
+      {shop.category}
+    </span>
+    <span class="stop" data-tina-field={tinaField(shop, 'stop')}>
+      <span class="visually-hidden">{`${area.label} stop `}</span>
+      {shop.stop}
+    </span>
+  </div>
+  <div class="body">
+    <h3 data-tina-field={tinaField(shop, 'name')}>{shop.name}</h3>
+    <p class="meta" data-tina-field={tinaField(shop, 'address')}>
+      {`${area.label} · ${shop.address}`}
+    </p>
+    <p data-tina-field={tinaField(shop, 'blurb')}>{shop.blurb}</p>
+    <p class="row">
+      <span class="status" data-hours={JSON.stringify(shop.hours)} hidden></span>
+      <a href={directionsUrl(shop, town)} rel="noopener">
+        Directions
+      </a>
+      {telHref && (
+        <a href={telHref} data-tina-field={tinaField(shop, 'phone')}>
+          {shop.phone}
+        </a>
+      )}
+      {shop.website && (
+        <a href={shop.website} rel="noopener" data-tina-field={tinaField(shop, 'website')}>
+          Website
+        </a>
+      )}
+    </p>
+    <details data-tina-field={tinaField(shop, 'hours')}>
+      <summary>Hours this week</summary>
+      <table>
+        <tbody>
+          {DAYS.map((day) => (
+            <tr data-day={day}>
+              <th scope="row">{DAY_LABELS[day]}</th>
+              <td>{formatDay(shop.hours[day])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow:
+      0 1px 0 var(--rule),
+      0 14px 30px -24px rgba(29, 43, 42, 0.55);
+  }
+  .ph {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--panel);
+  }
+  .ph :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 0.8rem/1.3 var(--body);
+  }
+  .stop {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--keswick);
+    color: #fff;
+    font: 700 0.9rem/1 var(--body);
+  }
+  .easton .stop {
+    background: var(--easton);
+  }
+  .body {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 18px 20px;
+  }
+  h3 {
+    font-size: 1.6rem;
+    line-height: 1.1;
+  }
+  .meta {
+    color: var(--muted-text);
+    font-size: 0.92rem;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    margin-top: 4px;
+    font-size: 0.92rem;
+  }
+  .row a {
+    font-weight: 700;
+  }
+  .status {
+    font-weight: 700;
+  }
+  summary {
+    color: var(--dark);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  table {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: collapse;
+  }
+  :is(th, td) {
+    padding: 2px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-weight: 400;
+    text-align: left;
+  }
+  td {
+    text-align: right;
+  }
+  /* Today's row, marked in the visitor's browser (src/scripts/hours.ts). */
+  :global(.today) > :is(th, td) {
+    font-weight: 700;
+  }
+</style>

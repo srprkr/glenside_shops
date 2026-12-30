@@ -24,17 +24,28 @@ function unmatched(value: unknown, fields: Fields, path: string): string[] {
   });
 }
 
+/** The files a collection covers: one file, or every file in its folder. */
+const filesOf = (collection: (typeof collections)[number]) =>
+  collection.match?.include
+    ? [`${collection.path}/${collection.match.include}.json`]
+    : readdirSync(collection.path).map((name) => `${collection.path}/${name}`);
+
 for (const collection of collections) {
   test(`Tina can edit every field in ${collection.name}`, () => {
-    const file = `${collection.path}/${collection.match?.include}.json`;
-    const data = JSON.parse(readFileSync(file, 'utf8'));
-    expect(unmatched(data, collection.fields as Fields, ''), file).toEqual([]);
+    const files = filesOf(collection);
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const data = JSON.parse(readFileSync(file, 'utf8'));
+      expect(unmatched(data, collection.fields as Fields, ''), file).toEqual([]);
+    }
   });
 }
 
 test('every content file belongs to a Tina collection', () => {
-  const covered = collections.map((c) => `${c.match?.include}.json`);
-  const files = readdirSync('content').filter((name) => name.endsWith('.json'));
+  const covered = collections.flatMap(filesOf);
+  const files = readdirSync('content', { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => `content/${name}`);
   expect(files.sort()).toEqual(covered.sort());
 });
 

@@ -1,0 +1,10 @@
+---
+// One mural slot. Drop a file named after the slot into src/assets/art/
+// (e.g. src/assets/art/hero-corner-bl.svg) and it shows up here. No file = an empty, invisible box
+// that still holds its place. Names and sizes are listed in HANDOFF.md.
+const art = import.meta.glob('../assets/art/*.{svg,png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+interface Props { name: string }
+const { name } = Astro.props;
+const url = Object.entries(art).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === name)?.[1];
+---
+<div class={`art-slot slot-${name}`} data-slot={name} aria-hidden="true" style={url ? `background-image:url(${url})` : undefined}></div>

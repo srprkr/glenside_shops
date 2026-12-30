@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 
 const load = async (request: APIRequestContext) => {
   const response = await request.get('/llms.txt');
@@ -23,6 +24,16 @@ test.describe('llms.txt', () => {
       if (line && !line.startsWith('## '))
         expect(line).toMatch(/^- \[.+\]\(https:\/\/.+\)(: .+)?$/);
     }
+  });
+
+  test('lists every shop with its address and hours, linking to its card', async ({ request }) => {
+    const { text } = await load(request);
+    expect(text).toContain(
+      '- [Marquee Books](https://glensideshops.com/#marquee-books): Books, Keswick Ave, Glenside, PA 19038 (Keswick Village).',
+    );
+    expect(text).toContain('Hours: Mon Closed, Tue 10am – 6pm');
+    const list = text.slice(text.indexOf('## Shops'), text.indexOf('## Pages'));
+    expect(list.match(/^- \[/gm)).toHaveLength(readdirSync('content/shops').length);
   });
 
   test('has the contact details', async ({ request }) => {
