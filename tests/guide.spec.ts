@@ -87,6 +87,42 @@ test.describe('shop cards', () => {
   });
 });
 
+test.describe('links to a shop while a category is picked', () => {
+  const chip = (page: Page, name: string) =>
+    page
+      .getByRole('group', { name: 'Show shops by category' })
+      .getByRole('button', { name, exact: true });
+
+  test.beforeEach(async ({ page }) => {
+    await openAt(page, SATURDAY_AFTERNOON);
+    await chip(page, 'Books').click();
+    await expect(page.locator('#half-timber-coffee')).toBeHidden();
+  });
+
+  // Every kind of link to a card. The coffee shop isn't in Books.
+  for (const [name, selector] of Object.entries({
+    'a map pin': '#panel-keswick .pin',
+    'the numbered list': '#panel-keswick .stops a',
+    '"Open right now"': '.open-now a',
+  })) {
+    test(`${name} brings back a hidden card and jumps to it`, async ({ page }) => {
+      await page.locator(`${selector}[href="#half-timber-coffee"]`).click();
+      await expect(page).toHaveURL(/#half-timber-coffee$/);
+      await expect(page.locator('#half-timber-coffee')).toBeInViewport();
+      await expect(chip(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+      await expect(chip(page, 'Books')).toHaveAttribute('aria-pressed', 'false');
+      expect(await visibleCards(page)).toHaveLength(shops.length);
+    });
+  }
+
+  test('a link to a card already showing keeps the category', async ({ page }) => {
+    await page.locator('#panel-keswick .pin[href="#marquee-books"]').click();
+    await expect(page.locator('#marquee-books')).toBeInViewport();
+    await expect(chip(page, 'Books')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#half-timber-coffee')).toBeHidden();
+  });
+});
+
 test('a "kind of Saturday" tile jumps to the shops in its category', async ({ page }) => {
   await openAt(page, SATURDAY_AFTERNOON);
   const tile = home.moods.items.find((item) => item.category === 'Craft')!;

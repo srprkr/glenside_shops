@@ -67,6 +67,16 @@ const categories = CATEGORIES.filter((category) =>
       card.hidden = Boolean(category) && card.dataset.category !== category;
     }
   });
+
+  // Map pins, the numbered list and "Open right now" link to a shop's card. If
+  // the picked category hides that card, press "All" first, so the browser has
+  // somewhere to jump.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    const card = link && document.getElementById(link.hash.slice(1));
+    if (!card?.hidden || !card.matches('.shops .card')) return;
+    document.querySelector<HTMLButtonElement>('.shops .chip[data-category=""]')?.click();
+  });
 </script>
 
 <style>
