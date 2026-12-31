@@ -311,6 +311,26 @@ test.describe('mural art slots', () => {
   });
 });
 
+test('"Add my shop" is only as wide as its label', async ({ page }) => {
+  await page.goto('/');
+  const [button, label] = await page.locator('#list .button').evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const style = getComputedStyle(el);
+    const sides = [
+      style.paddingLeft,
+      style.paddingRight,
+      style.borderLeftWidth,
+      style.borderRightWidth,
+    ];
+    return [
+      el.getBoundingClientRect().width,
+      range.getBoundingClientRect().width + sides.reduce((sum, side) => sum + parseFloat(side), 0),
+    ];
+  });
+  expect(button).toBeCloseTo(label, 0);
+});
+
 test('the demo bar says the shops are samples', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.demo-bar')).toHaveText(home.demo);

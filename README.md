@@ -139,6 +139,8 @@ The mockup, built into the starter a piece at a time (one branch each).
 
 [ ] Real shops from public info, real photos from each shop, and a hero photo of Keswick Village or Easton Rd (HANDOFF.md section 4). Stock photos can't stand in for a real shop at launch.
 
+[ ] While the shops are samples (the demo bar is on), keep them away from search engines: `noindex` on the homepage, and no shops in the structured data or `llms.txt`. Do this before the site is public.
+
 [ ] Redraw both maps from OpenStreetMap and set each shop's pin position.
 
 [ ] A page per shop (`/shops/<slug>`), for search.

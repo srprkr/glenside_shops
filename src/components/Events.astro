@@ -125,6 +125,8 @@ const soon = upcoming(events, glensideToday(new Date()));
   .listing .button {
     position: relative;
     z-index: 1;
+    /* As wide as its label, not the whole box, once they stack on phones. */
+    justify-self: start;
   }
   @media (min-width: 704px) {
     .listing {
