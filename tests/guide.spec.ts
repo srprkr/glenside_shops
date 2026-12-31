@@ -216,6 +216,33 @@ test.describe('open right now', () => {
     await expect(page.locator('#marquee-books .status')).toHaveText('Closed now');
   });
 
+  test('keeps up while the page stays open', async ({ page }) => {
+    await page.clock.install({ time: SATURDAY_AFTERNOON });
+    await page.goto('/');
+    const first = page.locator('.open-now li').first();
+    await expect(first).toHaveText('Marquee Books open till 6pm');
+    // Nothing has changed a minute later, so a focused link keeps its focus.
+    await first.getByRole('link').focus();
+    await page.clock.runFor('01:00');
+    await expect(first.getByRole('link')).toBeFocused();
+    // 6:01pm: the bookshop has closed, the coffee shop hasn't.
+    await page.clock.fastForward('03:00:00');
+    await expect(page.locator('#marquee-books .status')).toHaveText('Closed now');
+    await expect(page.locator('#marquee-books .status')).toHaveClass(/\bclosed\b/);
+    await expect(page.locator('.open-now a[href="#marquee-books"]')).toHaveCount(0);
+    await expect(page.locator('.open-now a[href="#half-timber-coffee"]')).toHaveCount(1);
+  });
+
+  test('catches up as soon as someone comes back to the tab', async ({ page }) => {
+    await openAt(page, SATURDAY_AFTERNOON);
+    await expect(page.locator('#marquee-books .status')).toHaveText('Open till 6pm');
+    await page.clock.setFixedTime(MONDAY_MORNING);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    // Well before the next minute's check.
+    await expect(page.locator('#marquee-books .status')).toHaveText('Closed now');
+    await expect(page.locator('#marquee-books tr.today')).toHaveAttribute('data-day', 'mon');
+  });
+
   test('stays hidden without JavaScript, where it can’t be worked out', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

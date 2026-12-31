@@ -2,11 +2,14 @@ import { glensideNow, openStatus, type Hours } from '../lib/hours';
 
 // "Open till 6pm" or "Closed now" for every shop, today's row in each hours
 // table, and the hero's "Open right now" list, worked out in the visitor's
-// browser from the hours in the page (data-hours). Runs again whenever the
-// editor swaps in a fresh copy of a section.
+// browser from the hours in the page (data-hours). Runs again every
+// minute, when someone comes back to the tab, and whenever the editor swaps in
+// a fresh copy of a section.
 
 /** At most this many shops in "Open right now". */
 const OPEN_NOW_LIMIT = 5;
+
+const MINUTE = 60_000;
 
 function update() {
   const now = new Date();
@@ -46,11 +49,21 @@ function update() {
     item.textContent = box.dataset.none ?? '';
     items.push(item);
   }
-  list.replaceChildren(...items);
+  // Most minutes nothing changes. Leave the list alone then, so a link someone
+  // has tabbed to keeps its focus.
+  const html = items.map((item) => item.outerHTML).join('');
+  if (html !== list.innerHTML) list.replaceChildren(...items);
   box.hidden = false;
 }
 
 update();
+
+// Shops open and close while the page is open. Browsers slow or pause timers in
+// background tabs, so also catch up when the tab is shown again.
+setInterval(update, MINUTE);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) update();
+});
 
 // The editor replaces whole sections as someone types. Only new, unfilled
 // statuses or a fresh "Open right now" box need it; the update's own changes
