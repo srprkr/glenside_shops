@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import ArtSlot from '../components/ArtSlot.astro';
+import WalkMap from '../components/WalkMap.astro';
+import ShopCard from '../components/ShopCard.astro';
+import { AREAS } from '../lib/areas';
+import '../styles/global.css';
+
+const shops = (await getCollection('shops')).map((e) => e.data)
+  .sort((a, b) => (a.area === b.area ? a.stop - b.stop : a.area === 'keswick' ? -1 : 1));
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+// Upcoming events only, decided at build time. Set the host to rebuild daily so past events drop off.
+const events = (await getCollection('events')).map((e) => e.data).filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+const cats = ['Books', 'Art & paper', 'Craft', 'Coffee & bakery', 'Music'];
+const moods = [
+  { title: 'Books & paper', img: '/images/marquee-books.jpg', cat: 'Books', text: 'Two bookshops, a letterpress and a stationer' },
+  { title: 'Make something', img: '/images/mudroom-clay-studio.jpg', cat: 'Craft', text: 'Wheel classes, yarn and Saturday workshops' },
+  { title: 'Look at art', img: '/images/look-at-art.jpg', cat: 'Art & paper', text: 'Galleries, framing and art supplies' },
+  { title: 'Coffee & a bun', img: '/images/local-line-bakery.jpg', cat: 'Coffee & bakery', text: 'Sourdough by the station, espresso by the theatre' },
+];
+const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+// AI search checklist (notes/website-focus.md section 5): plain-text name, address, hours, town; schema.org per shop.
+const dayName = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'Independent shops in Glenside, PA',
+  itemListElement: shops.map((s, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: {
+      '@type': s.category === 'Books' ? 'BookStore' : s.category === 'Coffee & bakery' ? 'CafeOrCoffeeShop' : 'Store',
+      name: s.name, description: s.blurb,
+      address: { '@type': 'PostalAddress', streetAddress: s.address, addressLocality: 'Glenside', addressRegion: 'PA', postalCode: '19038', addressCountry: 'US' },
+      openingHoursSpecification: Object.entries(s.hours).filter(([, v]) => v !== 'closed')
+        .map(([d, v]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: dayName[d], opens: (v as string[])[0], closes: (v as string[])[1] })),
+      ...(s.website ? { url: s.website } : {}),
+    },
+  })),
+};
+const hero = shops.find((s) => s.name === 'Marquee Books');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glenside Shops · Spend Saturday in Glenside, PA</title>
+  <meta name="description" content="Spend Saturday in Glenside, PA: bookshops, galleries, studios and coffee on two walkable main streets, Keswick Village and Easton Road. Hours, a walking map and what's open now." />
+  <link rel="canonical" href={Astro.site} />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700;800&display=swap" />
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body>
+<div class="demo-bar">Demo · sample shops and stock photos, not real listings</div>
+
+<header class="hero">
+  <ArtSlot name="edge-left" /><ArtSlot name="edge-right" />
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#1d2b2a" stroke-width="2" stroke-linejoin="round"><circle cx="20" cy="20" r="18" fill="#f4b83a"/>{[0, 60, 120, 180, 240, 300].map((a) => <ellipse cx="20" cy="11" rx="4" ry="7" fill="#fff8ec" transform={`rotate(${a} 20 20)`} />)}<circle cx="20" cy="20" r="5" fill="#e4572e"/></g></svg>Glenside Shops</a>
+      <div class="navlinks"><a href="#walk">Walking map</a><a href="#shops">Shops</a><a href="#events">This month</a><a class="btn" href="#list">List your shop</a></div>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">Glenside, PA · a short trip from Philly</span>
+        <h1>Spend Saturday in Glenside</h1>
+        <p class="lede">Bookshops, galleries, studios and good coffee on two walkable main streets, with the Keswick Theatre at one end and the train at the other.</p>
+        <div class="cta"><a class="btn primary" href="#walk">Plan your walk</a><a class="btn ghost" href="#shops">Browse the shops</a></div>
+        <div class="open-now"><h2>Open right now</h2><ul id="open-now"><li>Checking hours…</li></ul></div>
+      </div>
+      <figure class="window" style="margin:0">
+        <div class="photo"><img src="/images/hero.jpg" alt="Two people browsing the shelves of a warm, book-lined shop" width="960" height="1200" /></div>
+        <ArtSlot name="hero-corner-bl" /><ArtSlot name="hero-corner-tr" />
+        {hero && <figcaption><b>{hero.name}</b>Keswick Ave, across from the theatre</figcaption>}
+      </figure>
+    </div>
+  </div>
+  <ArtSlot name="hero-garland" />
+</header>
+
+<main>
+  <ArtSlot name="edge-left" /><ArtSlot name="edge-right" />
+  <section class="wrap" aria-labelledby="moods-h">
+    <div class="sec-head"><h2 class="sec" id="moods-h">Pick your kind of Saturday</h2><p>Glenside is small enough to do in an afternoon and full enough to come back next week.</p></div>
+    <div class="moods">
+      {moods.map((m) => <button class="mood" type="button" data-go={m.cat}><div class="ph"><img src={m.img} alt="" loading="lazy" /></div><strong>{m.title}</strong><span>{m.text}</span></button>)}
+    </div>
+  </section>
+
+  <section id="walk" class="wrap" aria-labelledby="walk-h">
+    <div class="sec-head"><h2 class="sec" id="walk-h">Two main streets, one easy walk</h2><p>Keswick Village and downtown Easton Road are about ten minutes apart on foot. The numbers on the map match the list.</p></div>
+    <WalkMap shops={shops} />
+  </section>
+
+  <section id="shops" class="wrap" aria-labelledby="shops-h">
+    <div class="sec-head"><h2 class="sec" id="shops-h">Every shop in town</h2><p>Hours are kept current by the shops themselves.</p></div>
+    <div class="chips"><button class="chip" data-cat="All" aria-pressed="true">All</button>{cats.map((c) => <button class="chip" data-cat={c} aria-pressed="false">{c}</button>)}</div>
+    <div class="grid">{shops.map((s) => <ShopCard shop={s} />)}</div>
+  </section>
+
+  <section id="events" class="band" aria-labelledby="ev-h">
+    <ArtSlot name="band-garland" />
+    <div class="wrap">
+      <div class="sec-head"><h2 class="sec" id="ev-h">Happening this month</h2><p>Listed shops post their own events here.</p></div>
+      <ul class="events">
+        {events.map((e) => <li><span class="when">{fmtDate(e.date)}{e.time ? `, ${e.time}` : ''} · {AREAS[e.area].label}</span><h3>{e.title}</h3><p>{e.blurb}</p></li>)}
+      </ul>
+      <div class="wrap" style="padding:0">
+        <div id="list" class="listing">
+          <div><h2>Own a shop in Glenside?</h2><p>Your listing is free: hours that stay current, photos, a short write-up and a numbered stop on the map.</p></div>
+          <a class="btn primary" href="#">Add my shop</a>
+          <ArtSlot name="listing-sprig" />
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <ArtSlot name="footer-bed" />
+  <div class="wrap"><span>Glenside Shops is a free guide to independent shops in Glenside, PA 19038.</span><span>Built by <a href="https://oldyorkdigital.com">Old York Digital</a></span></div>
+</footer>
+<script>import "../scripts/site.js";</script>
+</body>
+</html>

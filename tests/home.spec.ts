@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import { pages } from './support/pages';
+import site from '../content/site.json' with { type: 'json' };
 
 // Lengths that avoid truncation in search results. Descriptions are kept short
 // enough for phone results, which cut off sooner than desktop.
@@ -33,16 +35,18 @@ test.describe('home page', () => {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://example.com/',
+      'https://glensideshops.com/',
     );
     const image = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect((await request.get(new URL(image!).pathname)).ok()).toBe(true);
   });
 
   test('every section the nav points to exists', async ({ page }) => {
-    for (const id of ['services', 'about', 'contact']) {
-      await expect(page.locator(`section#${id} h2`)).toHaveCount(1);
+    for (const id of ['walk', 'shops', 'events', 'contact']) {
+      await expect(page.locator(`section#${id} h2`).first()).toBeVisible();
     }
+    // "List your shop" goes to the box in the events band.
+    await expect(page.locator('#list h2')).toHaveText('Own a shop in Glenside?');
   });
 
   test('never scrolls sideways', async ({ page }) => {
@@ -55,15 +59,22 @@ test.describe('home page', () => {
 
   // The exact text, spaces included: Astro drops the space Footer.astro keeps
   // with {' '} if the line is wrapped differently.
-  test('footer has the current year, legal name and location', async ({ page }) => {
-    await expect(page.locator('footer')).toHaveText(
-      `© ${new Date().getFullYear()} Business Name LLC, Town, State`,
+  test('footer has the note and the credit link', async ({ page }) => {
+    const lines = page.locator('footer p');
+    await expect(lines.nth(0)).toHaveText(
+      'Glenside Shops is a free guide to independent shops in Glenside, PA 19038.',
+    );
+    await expect(lines.nth(1)).toHaveText('Built by Old York Digital');
+    await expect(lines.nth(1).getByRole('link')).toHaveAttribute(
+      'href',
+      'https://oldyorkdigital.com',
     );
   });
 
+  // Only the profiles in site.json, none until the site has some.
   test('social icons link out in a new tab, with big enough tap targets', async ({ page }) => {
     const links = page.locator('#contact .social a');
-    expect(await links.count()).toBeGreaterThan(0);
+    await expect(links).toHaveCount(site.social.length);
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', 'noopener');
@@ -74,13 +85,21 @@ test.describe('home page', () => {
     }
   });
 
-  test('describes the business for search engines', async ({ page }) => {
+  test('describes the guide and every shop for search engines', async ({ page }) => {
     const script = page.locator('script[type="application/ld+json"]');
     const schema = JSON.parse((await script.textContent()) ?? '');
-    expect(schema['@type']).toBe('LocalBusiness');
-    expect(schema.url).toBe('https://example.com/');
-    expect(schema.telephone).toBe('+1-215-555-0100');
-    expect(schema.sameAs.length).toBeGreaterThan(0);
+    const [website, list] = schema['@graph'];
+    expect(website['@type']).toBe('WebSite');
+    expect(website.url).toBe('https://glensideshops.com/');
+    expect(list['@type']).toBe('ItemList');
+    expect(list.itemListElement).toHaveLength(readdirSync('content/shops').length);
+    const first = list.itemListElement[0].item;
+    expect(first).toMatchObject({ '@type': 'BookStore', name: 'Marquee Books' });
+    expect(first.url).toBe('https://glensideshops.com/#marquee-books');
+    // Every shop's card is on the page, where its url points.
+    for (const { item } of list.itemListElement) {
+      await expect(page.locator(new URL(item.url).hash)).toHaveCount(1);
+    }
   });
 });
 
@@ -90,7 +109,7 @@ test.describe('page speed', () => {
       await page.goto(path);
       await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
       expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain(
-        'Inter',
+        'Figtree',
       );
     });
   }

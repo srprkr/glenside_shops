@@ -15,4 +15,15 @@ const home = defineCollection({
   schema: schemas.home,
 });
 
-export const collections = { site, home };
+// One file per shop and per event; the file name is its id.
+const shops = defineCollection({
+  loader: glob({ pattern: '*.json', base: './content/shops' }),
+  schema: schemas.shop,
+});
+
+const events = defineCollection({
+  loader: glob({ pattern: '*.json', base: './content/events' }),
+  schema: schemas.event,
+});
+
+export const collections = { site, home, shops, events };

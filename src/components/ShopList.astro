@@ -1,0 +1,111 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery, SiteQuery } from '../../tina/__generated__/types';
+import { CATEGORIES, type Shop } from '../lib/guide';
+import ShopCard from './ShopCard.astro';
+
+// "Every shop in town": a button per category, then every shop's card.
+// Inside a <TinaIsland> (src/lib/islands.ts).
+interface Props {
+  section: HomeQuery['home']['shops'];
+  areas: HomeQuery['home']['walk']['areas'];
+  town: SiteQuery['site']['address'];
+  shops: Shop[];
+}
+
+const { section, areas, town, shops } = Astro.props;
+const townName = `${town.locality}, ${town.region} ${town.postalCode}`;
+// Only categories that have a shop get a button.
+const categories = CATEGORIES.filter((category) =>
+  shops.some((shop) => shop.category === category),
+);
+---
+
+<section class="section shops" id="shops" aria-labelledby="shops-heading">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="shops-heading" data-tina-field={tinaField(section, 'heading')}>
+        {section.heading}
+      </h2>
+      <p data-tina-field={tinaField(section, 'lede')}>{section.lede}</p>
+    </div>
+    <div class="chips" role="group" aria-label="Show shops by category">
+      <button
+        class="chip"
+        type="button"
+        data-category=""
+        aria-pressed="true"
+        data-tina-field={tinaField(section, 'allLabel')}
+      >
+        {section.allLabel}
+      </button>
+      {categories.map((category) => (
+        <button class="chip" type="button" data-category={category} aria-pressed="false">
+          {category}
+        </button>
+      ))}
+    </div>
+    <div class="grid">
+      {shops.map((shop) => (
+        <ShopCard shop={shop} areas={areas} town={townName} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Category buttons: show only that category's cards ("All" has none).
+  // Listens on the document: the editor swaps in fresh copies of sections.
+  document.addEventListener('click', (event) => {
+    const chip = (event.target as Element).closest<HTMLButtonElement>('.shops .chip');
+    if (!chip) return;
+    const category = chip.dataset.category;
+    for (const other of document.querySelectorAll('.shops .chip')) {
+      other.setAttribute('aria-pressed', String(other === chip));
+    }
+    for (const card of document.querySelectorAll<HTMLElement>('.shops .card')) {
+      card.hidden = Boolean(category) && card.dataset.category !== category;
+    }
+  });
+
+  // Map pins, the numbered list and "Open right now" link to a shop's card. If
+  // the picked category hides that card, press "All" first, so the browser has
+  // somewhere to jump.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    const card = link && document.getElementById(link.hash.slice(1));
+    if (!card?.hidden || !card.matches('.shops .card')) return;
+    document.querySelector<HTMLButtonElement>('.shops .chip[data-category=""]')?.click();
+  });
+</script>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .chip {
+    min-height: 44px;
+    padding: 8px 17px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 700 0.95rem/1.2 var(--body);
+    cursor: pointer;
+  }
+  .chip:hover {
+    background: var(--panel);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 28px 26px;
+  }
+</style>

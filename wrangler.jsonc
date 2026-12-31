@@ -5,7 +5,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // The client's Worker: its name in Cloudflare and its <name>.<account>.workers.dev
   // address. Short and lowercase, e.g. "smith-plumbing".
-  "name": "client-site-starter",
+  "name": "glenside-shops",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@astrojs/cloudflare/entrypoints/server",

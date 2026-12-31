@@ -1,27 +1,37 @@
 /* Design tokens and base styles. Change these first for each client.
    --heading and --body (fonts) are set by Astro's <Font> components. */
 :root {
-  /* E-ink starter palette: grayscale paper and ink. Swap in the client's
-     mockup colors here; components only use these tokens. */
-  --paper: #f5f5f0;
-  --panel: #e9e9e4; /* soft panel ground */
-  --ink: #1a1a1a;
-  --muted-text: #4d4d4d; /* secondary text, 7:1 on paper */
-  --rule: #cfcfca;
-  --accent: #1a1a1a; /* links, focus and buttons on light grounds */
-  --accent-hover: #4d4d4d;
-  --on-accent: #f5f5f0; /* text on accent buttons */
-  --dark: #262626; /* header, hero, contact */
-  --dark-deep: #1a1a1a; /* footer, form fields, contact card */
-  --dark-heading: #f5f5f0; /* headings, links and labels on dark grounds */
-  --dark-text: #e3e3de; /* body text on dark grounds */
-  --dark-muted: #b8b8b3; /* secondary text on dark grounds, 7:1 */
-  --dark-line: #6b6b6b; /* borders on dark grounds, 3:1 */
-  --dark-accent: #f5f5f0; /* buttons on dark grounds */
-  --dark-accent-hover: #d6d6d1;
-  --dark-on-accent: #1a1a1a;
-  --highlight: #ffffff; /* hover and focus, used only on dark grounds */
+  /* Glenside Shops, from mockup C ("Mural"): deep teal and cream, tomato
+     links and buttons, marigold on teal. Components only use these tokens.
+     The mockup's tomato (#e4572e) is too light for text or button labels,
+     so light grounds use its darker shade, as the mockup does for text. */
+  --paper: #fff8ec; /* cream */
+  --panel: #f5ead4; /* sand: soft panel ground */
+  --ink: #1d2b2a;
+  --muted-text: #4c5856; /* secondary text, 7:1 on cream */
+  --rule: #e6dac2;
+  --accent: #b93a17; /* tomato, darkened: links, focus and buttons on light grounds */
+  --accent-hover: #8f2c10;
+  --on-accent: #fff8ec; /* text on accent buttons */
+  --dark: #0f4c47; /* teal: header, hero, contact */
+  --dark-deep: #1d2b2a; /* ink: footer, form fields, contact card */
+  --dark-heading: #fff8ec; /* headings, links and labels on dark grounds */
+  --dark-text: #f3ecdd; /* body text on dark grounds */
+  --dark-muted: #cfe7df; /* secondary text on dark grounds, 7:1 on teal */
+  --dark-line: #7fa8a2; /* borders on dark grounds, 3:1 on teal */
+  --dark-accent: #f4b83a; /* marigold: buttons on dark grounds */
+  --dark-accent-hover: #f7c96a;
+  --dark-on-accent: #1d2b2a;
+  --highlight: #f4b83a; /* hover and focus, used only on dark grounds */
   --dark-error: #ffb4a9; /* form error text on dark grounds */
+  /* The guide's own colors. */
+  --marigold: #f4b83a; /* events band */
+  --keswick: var(--accent); /* Keswick Village pins and numbers */
+  --easton: var(--dark); /* Easton Road pins and numbers */
+  --open: #24744a; /* "Open till 6pm", 5:1 on cream and white */
+  --closed: var(--accent);
+  --map-ground: #f1e4c8;
+  --leaf-light: #cfe3b8; /* parks on the maps */
   /* Sticky header heights, from Header.astro. Keep in step if it changes.
      Full: logo area (72px, 54px on phones) + 16px padding top and bottom.
      Compact (below 900px, once scrolled): tallest of the 40px logo and the
@@ -91,6 +101,35 @@ a:hover {
 .section {
   padding: 88px 0 24px;
 }
+/* A section's heading, with a short line beside it (below it on phones). */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px 24px;
+  margin-bottom: 26px;
+}
+.section-head p {
+  max-width: 30rem;
+  color: var(--muted-text);
+}
+/* Shop hours, filled in by src/scripts/hours.ts. */
+.status.open {
+  color: var(--open);
+}
+.status.closed {
+  color: var(--closed);
+}
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 [hidden] {
   display: none !important;
 }
@@ -104,7 +143,7 @@ h1,
 h2,
 h3 {
   font-family: var(--heading);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.1;
   margin: 0;
   text-wrap: balance;
@@ -113,7 +152,8 @@ h1 {
   font-size: clamp(2.6rem, 6vw, 4.6rem);
 }
 h2 {
-  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.2rem);
+  line-height: 1.05;
 }
 h3 {
   font-size: 1.4rem;
@@ -141,10 +181,11 @@ h2 + .lede {
   padding: 12px 22px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 600 1rem/1.2 var(--body);
+  font: 700 1rem/1.2 var(--body);
   text-decoration: none;
   border: 0;
-  border-radius: 4px;
+  /* Pill-shaped, like the mockup's buttons. */
+  border-radius: 999px;
   cursor: pointer;
 }
 .button:hover {
@@ -163,4 +204,125 @@ h2 + .lede {
    sections lay out exactly as if they weren't there. */
 .tina-island {
   display: contents;
+}
+
+/* Mural art slots (src/components/ArtSlot.astro). Empty until the commissioned
+   art is saved in src/assets/art/. Each keeps its size and place with or
+   without art, so adding art needs no relayout. Sizes and the brief:
+   refs/glenside-shops-handoff/HANDOFF.md, section 5. */
+.art-slot {
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+.slot-hero-corner-bl,
+.slot-hero-corner-tr {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: 420 / 520;
+}
+.slot-hero-corner-bl {
+  width: 78%;
+  left: -32%;
+  bottom: -8%;
+  background-position: left bottom;
+}
+.slot-hero-corner-tr {
+  width: 70%;
+  right: -34%;
+  top: -6%;
+  background-position: right top;
+}
+/* Full-height vines on the page's edges, only where there's room. */
+.slot-edge-left,
+.slot-edge-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  display: none;
+  width: 100px;
+  background-repeat: repeat-y;
+  background-size: 100px auto;
+}
+.slot-edge-left {
+  left: 0;
+}
+.slot-edge-right {
+  right: 0;
+}
+@media (min-width: 1344px) {
+  .slot-edge-left,
+  .slot-edge-right {
+    display: block;
+  }
+}
+.slot-hero-garland,
+.slot-band-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 84px;
+  background-repeat: repeat-x;
+  background-size: auto 84px;
+}
+.slot-hero-garland {
+  bottom: -8px;
+  z-index: 1;
+  background-position: left center;
+}
+.slot-band-garland {
+  top: -38px;
+  z-index: 2;
+}
+.slot-map-sprig {
+  position: absolute;
+  z-index: 2;
+  width: 9rem;
+  aspect-ratio: 1;
+  left: -3.2rem;
+  top: -4.2rem;
+}
+.slot-listing-sprig {
+  position: absolute;
+  width: 11rem;
+  aspect-ratio: 1;
+  right: -1.5rem;
+  bottom: -1.5rem;
+  background-position: right bottom;
+}
+.slot-footer-bed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: clamp(120px, 16vw, 210px);
+  margin-bottom: -6px;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-position: left bottom;
+}
+/* No art yet: nothing to show. */
+.art-slot.empty {
+  display: none;
+}
+/* #slots in the address outlines every slot and names it (for the artist). */
+.show-slots .art-slot,
+.show-slots .art-slot.empty {
+  display: block;
+  outline: 2px dashed #e4572e;
+  outline-offset: -2px;
+  background-color: rgba(228, 87, 46, 0.14);
+}
+.show-slots .art-slot::after {
+  content: attr(data-slot);
+  display: inline-block;
+  margin: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #e4572e;
+  color: #fff;
+  font:
+    700 12px/1.3 system-ui,
+    sans-serif;
 }

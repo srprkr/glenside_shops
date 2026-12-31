@@ -10,3 +10,5 @@ tina/__generated__/
 tina/tina-lock.json
 # Written by the client through Tina, in its own JSON style.
 content/
+# The mockup handoff: reference only, not built.
+refs/

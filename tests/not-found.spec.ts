@@ -8,7 +8,7 @@ test.describe('404 page', () => {
 
   test('says so and links back home', async ({ page }) => {
     await page.goto('/no-such-page');
-    await expect(page).toHaveTitle('Page not found | Business Name');
+    await expect(page).toHaveTitle('Page not found | Glenside Shops');
     await expect(page.locator('h1')).toHaveText("We can't find that page");
     await expect(page.getByRole('link', { name: 'Back to the homepage' })).toHaveAttribute(
       'href',
@@ -18,7 +18,7 @@ test.describe('404 page', () => {
 
   test('has the simple header, with the logo linking home', async ({ page }) => {
     await page.goto('/no-such-page');
-    await expect(page.getByRole('link', { name: 'Business Name, home' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Glenside Shops, home' })).toHaveAttribute(
       'href',
       '/',
     );

@@ -1,12 +1,16 @@
 import type { IslandRegistry } from '@tinacms/astro/experimental';
+import DemoBar from '../components/DemoBar.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Services from '../components/Services.astro';
-import About from '../components/About.astro';
+import Moods from '../components/Moods.astro';
+import WalkMap from '../components/WalkMap.astro';
+import ShopList from '../components/ShopList.astro';
+import Events from '../components/Events.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import ShortMessage from '../components/ShortMessage.astro';
-import { getHomeDoc, getSiteDoc } from './tina';
+import { getEventsDoc, getHomeDoc, getShopsDoc, getSiteDoc } from './tina';
+import { eventList, shopList } from './guide';
 
 // The sections Tina's editor can re-render while someone edits them. Each one
 // is wrapped in a <TinaIsland> on its page with the same name and wrapper;
@@ -24,13 +28,33 @@ async function siteData() {
   return (await getSiteDoc()).data.site;
 }
 
+async function shops() {
+  return shopList((await getShopsDoc()).data);
+}
+
+async function events() {
+  return eventList((await getEventsDoc()).data);
+}
+
 export const loadIsland = {
   // Every page. The minimal header (just the logo) is for pages other than home.
   header: async (minimal = false) => ({ site: await siteData(), minimal }),
   footer: async () => ({ site: await siteData() }),
+  demo: async () => ({ home: await homeData() }),
   hero: async () => ({ hero: (await homeData()).hero }),
-  services: async () => ({ services: (await homeData()).services }),
-  about: async () => ({ about: (await homeData()).about }),
+  moods: async () => ({ moods: (await homeData()).moods }),
+  walk: async () => {
+    const [home, list] = await Promise.all([homeData(), shops()]);
+    return { walk: home.walk, shops: list };
+  },
+  shops: async () => {
+    const [home, site, list] = await Promise.all([homeData(), siteData(), shops()]);
+    return { section: home.shops, areas: home.walk.areas, town: site.address, shops: list };
+  },
+  events: async () => {
+    const [home, list] = await Promise.all([homeData(), events()]);
+    return { section: home.events, listing: home.listing, areas: home.walk.areas, events: list };
+  },
   contact: async () => {
     const [home, site] = await Promise.all([homeData(), siteData()]);
     return { contact: home.contact, site };
@@ -57,9 +81,12 @@ const island = (
 export const islands: IslandRegistry = {
   header: island(Header, (_request, params) => loadIsland.header(params.has('minimal'))),
   footer: island(Footer, loadIsland.footer),
+  demo: island(DemoBar, loadIsland.demo),
   hero: island(Hero, loadIsland.hero),
-  services: island(Services, loadIsland.services),
-  about: island(About, loadIsland.about),
+  moods: island(Moods, loadIsland.moods),
+  walk: island(WalkMap, loadIsland.walk),
+  shops: island(ShopList, loadIsland.shops),
+  events: island(Events, loadIsland.events),
   contact: island(Contact, loadIsland.contact),
   thanks: island(ShortMessage, loadIsland.thanks),
   notFound: island(ShortMessage, loadIsland.notFound),

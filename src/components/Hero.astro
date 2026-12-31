@@ -1,6 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import { tinaField } from '@tinacms/astro';
 import type { HomeQuery } from '../../tina/__generated__/types';
+import { contentImage } from '../lib/images';
+import ArtSlot from './ArtSlot.astro';
 
 // Inside a <TinaIsland> (src/lib/islands.ts), so each part can be clicked to edit.
 interface Props {
@@ -8,31 +11,180 @@ interface Props {
 }
 
 const { hero } = Astro.props;
+const { openNow } = hero;
 ---
 
 <section class="hero on-dark">
-  <div class="wrap">
-    <h1 data-tina-field={tinaField(hero, 'heading')}>{hero.heading}</h1>
-    <p class="lede" data-tina-field={tinaField(hero, 'lede')}>
-      {hero.lede}
-    </p>
-    <a class="button" href={hero.cta.href} data-tina-field={tinaField(hero, 'cta')}>
-      {hero.cta.label}
-    </a>
+  <ArtSlot name="edge-left" />
+  <ArtSlot name="edge-right" />
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker" data-tina-field={tinaField(hero, 'kicker')}>
+        {hero.kicker}
+      </p>
+      <h1 data-tina-field={tinaField(hero, 'heading')}>{hero.heading}</h1>
+      <p class="lede" data-tina-field={tinaField(hero, 'lede')}>
+        {hero.lede}
+      </p>
+      <div class="cta">
+        <a class="button" href={hero.cta.href} data-tina-field={tinaField(hero, 'cta')}>
+          {hero.cta.label}
+        </a>
+        <a
+          class="button ghost"
+          href={hero.secondary.href}
+          data-tina-field={tinaField(hero, 'secondary')}
+        >
+          {hero.secondary.label}
+        </a>
+      </div>
+      {/* Filled in the visitor's browser from the shop cards' hours
+          (src/scripts/hours.ts), so it's hidden until then. */}
+      <div class="open-now" hidden data-none={openNow.none}>
+        <h2 data-tina-field={tinaField(openNow, 'heading')}>{openNow.heading}</h2>
+        <ul data-tina-field={tinaField(openNow, 'none')}>
+          <li>{openNow.checking}</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="window">
+      <div class="photo" data-tina-field={tinaField(hero, 'photo')}>
+        <Image
+          src={contentImage(hero.photo.src)}
+          alt={hero.photo.alt}
+          widths={[400, 640, 800, 960]}
+          sizes="(max-width: 832px) calc(100vw - 40px), 400px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+      <ArtSlot name="hero-corner-bl" />
+      <ArtSlot name="hero-corner-tr" />
+      <figcaption data-tina-field={tinaField(hero, 'caption')}>
+        <b>{hero.caption.title}</b>
+        {hero.caption.text}
+      </figcaption>
+    </figure>
   </div>
+  <ArtSlot name="hero-garland" />
 </section>
+
+<script>
+  import '../scripts/hours';
+</script>
 
 <style>
   .hero {
-    padding: 56px 0 88px;
+    position: relative;
+    overflow: hidden;
   }
-  .hero .lede {
-    margin: 24px 0 32px;
-    color: var(--dark-muted);
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 40px;
+    align-items: center;
+    padding-top: 40px;
+    padding-bottom: 88px;
   }
-  @media (max-width: 640px) {
-    .hero {
-      padding: 40px 0 64px;
+  .kicker {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--highlight);
+  }
+  h1 {
+    margin-top: 10px;
+    font-size: clamp(3rem, 7.4vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+  }
+  .lede {
+    margin: 20px 0 28px;
+    color: var(--dark-text);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .open-now {
+    margin-top: 32px;
+    max-width: 30rem;
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .open-now h2 {
+    margin-bottom: 6px;
+    font: 700 0.95rem/1.3 var(--body);
+    color: var(--dark);
+  }
+  .open-now ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .open-now :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .open-now :global(a) {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .open-now :global(a:hover) {
+    text-decoration: underline;
+  }
+  .open-now :global(.status) {
+    color: var(--open);
+    font-size: 0.92rem;
+  }
+  /* An arched shop window: the site's main shape. */
+  .window {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 25rem);
+    margin: 0;
+  }
+  .photo {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 6px solid var(--paper);
+    border-radius: 999px 999px 18px 18px;
+    background: var(--dark-deep);
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    position: absolute;
+    right: -6px;
+    bottom: 20px;
+    max-width: 13rem;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.88rem;
+    line-height: 1.3;
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+  }
+  figcaption b {
+    display: block;
+  }
+  @media (max-width: 832px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 32px;
+      padding-bottom: 72px;
     }
   }
 </style>

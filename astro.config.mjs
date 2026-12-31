@@ -20,7 +20,8 @@ const adminIndex = {
 export default defineConfig({
   // The client's live address. Canonical URLs, the sitemap, robots.txt,
   // llms.txt and link previews are all built from this.
-  site: 'https://example.com',
+  // glensideshops.com is still to be confirmed (README, Launch checklist).
+  site: 'https://glensideshops.com',
   // Pages stay static for now. The site runs as a Cloudflare Worker
   // (wrangler.jsonc), which serves the one on-demand route,
   // /tina-island/[name], that Tina's editor calls to re-render a section while
@@ -50,21 +51,22 @@ export default defineConfig({
   vite: { plugins: [adminIndex] },
 
   // Self-hosted at build time. cssVariable names match the design tokens.
+  // DM Serif Display comes in one weight (400); headings use it as it is.
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: 'Inter',
+      name: 'DM Serif Display',
       cssVariable: '--heading',
-      weights: [700],
+      weights: [400],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['Arial', 'sans-serif'],
+      fallbacks: ['Georgia', 'serif'],
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'Inter',
+      name: 'Figtree',
       cssVariable: '--body',
-      weights: [400, 600],
+      weights: [400, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['Arial', 'sans-serif'],

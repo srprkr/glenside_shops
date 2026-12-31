@@ -1,0 +1,25 @@
+{
+  "name": "Glenside Frame & Print",
+  "area": "easton",
+  "category": "Art & paper",
+  "address": "S Easton Rd",
+  "blurb": "Custom framing, archival prints, and honest advice about what to hang where.",
+  "hours": {
+    "mon": "",
+    "tue": "10:00-18:00",
+    "wed": "10:00-18:00",
+    "thu": "10:00-20:00",
+    "fri": "10:00-20:00",
+    "sat": "10:00-18:00",
+    "sun": ""
+  },
+  "photo": {
+    "src": "/assets/images/glenside-frame-and-print.jpg",
+    "alt": "Framed prints along a gallery wall"
+  },
+  "phone": "",
+  "website": "",
+  "stop": 3,
+  "mapX": 54.4,
+  "mapY": 33.6
+}

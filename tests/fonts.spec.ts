@@ -2,9 +2,10 @@ import { test, expect } from '@playwright/test';
 
 // Each font is registered under a CSS variable in astro.config.mjs.
 const fonts = [
-  { cssVariable: '--heading', weight: 700 },
+  { cssVariable: '--heading', weight: 400 },
   { cssVariable: '--body', weight: 400 },
   { cssVariable: '--body', weight: 600 },
+  { cssVariable: '--body', weight: 700 },
 ];
 
 for (const { cssVariable, weight } of fonts) {

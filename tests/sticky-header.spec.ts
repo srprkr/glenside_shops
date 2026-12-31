@@ -53,10 +53,10 @@ test.describe('sticky header', () => {
   });
 
   test('content below does not jump when the header slims', async ({ page }) => {
-    const before = await pageY(page, '#services');
+    const before = await pageY(page, '#walk');
     await scrollTo(page, 300);
     await page.waitForTimeout(300);
-    expect(await pageY(page, '#services')).toBeCloseTo(before, 0);
+    expect(await pageY(page, '#walk')).toBeCloseTo(before, 0);
   });
 
   test('stays at the top of the screen while scrolling', async ({ page, isMobile }) => {
@@ -65,7 +65,9 @@ test.describe('sticky header', () => {
     // Phones reach the nav through the Menu button; desktop shows it directly.
     const control = isMobile
       ? page.getByRole('button', { name: 'Menu' })
-      : page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Get in touch' });
+      : page
+          .getByRole('navigation', { name: 'Main' })
+          .getByRole('link', { name: 'List your shop' });
     await expect(control).toBeInViewport();
   });
 
@@ -73,13 +75,24 @@ test.describe('sticky header', () => {
     if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'About' })
+      .getByRole('link', { name: 'Shops' })
       .click();
-    const header = await headerBox(page);
-    // Smooth scrolling takes a moment; wait for the section to settle.
+    // Smooth scrolling takes a moment; wait for the section to settle just
+    // below the header. Measured together: the page may still be moving. On
+    // phones the header slims once scrolled but keeps its full space (so
+    // nothing jumps), leaving up to the difference between the two below it.
     await expect
-      .poll(async () => (await page.locator('#about').boundingBox())!.y)
-      .toBeCloseTo(header.y + header.height, 0);
+      .poll(() =>
+        page.evaluate(() => {
+          const header = document.querySelector('header.top')!.getBoundingClientRect();
+          const gap = document.querySelector('#shops')!.getBoundingClientRect().top - header.bottom;
+          const root = getComputedStyle(document.documentElement);
+          const px = (name: string) => parseFloat(root.getPropertyValue(name));
+          const slack = px('--header-height-full') - px('--header-height-compact');
+          return gap >= -0.5 && gap <= slack + 0.5;
+        }),
+      )
+      .toBe(true);
   });
 
   test('keyboard focus is never hidden behind the header', async ({ page }) => {

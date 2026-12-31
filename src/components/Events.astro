@@ -1,0 +1,141 @@
+---
+import { tinaField } from '@tinacms/astro';
+import type { HomeQuery } from '../../tina/__generated__/types';
+import { formatEventDate, upcoming } from '../lib/events';
+import { glensideToday } from '../lib/hours';
+import type { Area, GuideEvent } from '../lib/guide';
+import ArtSlot from './ArtSlot.astro';
+
+// The marigold band: upcoming events, then "Own a shop in Glenside?".
+// Upcoming is decided when the page is built, so a daily rebuild drops past
+// events (README, Future improvements). Inside a <TinaIsland> (src/lib/islands.ts).
+interface Props {
+  section: HomeQuery['home']['events'];
+  listing: HomeQuery['home']['listing'];
+  areas: HomeQuery['home']['walk']['areas'];
+  events: GuideEvent[];
+}
+
+const { section, listing, areas, events } = Astro.props;
+const soon = upcoming(events, glensideToday(new Date()));
+---
+
+<section class="band" id="events" aria-labelledby="events-heading">
+  <ArtSlot name="band-garland" />
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="events-heading" data-tina-field={tinaField(section, 'heading')}>
+        {section.heading}
+      </h2>
+      <p data-tina-field={tinaField(section, 'lede')}>{section.lede}</p>
+    </div>
+    {soon.length > 0 ? (
+      <ul class="events">
+        {soon.map((event) => (
+          <li data-tina-field={tinaField(event, 'title')}>
+            <p class="when">
+              {`${formatEventDate(event.date)}${event.time ? `, ${event.time}` : ''} · ${areas[event.area as Area].label}`}
+            </p>
+            <h3>{event.title}</h3>
+            <p>{event.blurb}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="none" data-tina-field={tinaField(section, 'none')}>
+        {section.none}
+      </p>
+    )}
+    <div class="listing on-dark" id="list">
+      <div>
+        <h2 data-tina-field={tinaField(listing, 'heading')}>{listing.heading}</h2>
+        <p data-tina-field={tinaField(listing, 'text')}>{listing.text}</p>
+      </div>
+      <a class="button" href={listing.cta.href} data-tina-field={tinaField(listing, 'cta')}>
+        {listing.cta.label}
+      </a>
+      <ArtSlot name="listing-sprig" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    margin-top: 88px;
+    padding: 88px 0 64px;
+    background: var(--marigold);
+  }
+  .band .section-head p {
+    color: var(--ink);
+  }
+  .events {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .events li {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .when {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  h3 {
+    font-size: 1.55rem;
+    line-height: 1.1;
+  }
+  .events li p:last-child {
+    color: var(--muted-text);
+  }
+  .none {
+    font-weight: 600;
+  }
+  /* "Own a shop in Glenside?": a teal box in the band. */
+  .listing {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    margin-top: 72px;
+    padding: clamp(26px, 4vw, 48px);
+    overflow: hidden;
+    border-radius: 28px;
+  }
+  .listing h2 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.05;
+  }
+  .listing p {
+    max-width: 34rem;
+    margin-top: 10px;
+    color: var(--dark-text);
+  }
+  .listing .button {
+    position: relative;
+    z-index: 1;
+    /* As wide as its label, not the whole box, once they stack on phones. */
+    justify-self: start;
+  }
+  @media (min-width: 704px) {
+    .listing {
+      padding-right: 12rem;
+    }
+  }
+  @media (max-width: 704px) {
+    .listing {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

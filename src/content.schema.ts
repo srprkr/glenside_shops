@@ -1,5 +1,8 @@
 import { z } from 'astro/zod';
 import { mediaPath } from './lib/media';
+import { DAYS } from './lib/hours';
+
+export { DAYS };
 
 // What each file in /content must look like. The build checks every file
 // against these (content.config.ts), and Tina checks a document against them
@@ -12,11 +15,12 @@ const link = z.object({
 });
 
 // A path under src/, as Tina's media manager writes it; see src/lib/images.ts.
-const image = z.object({
-  // Tina Cloud's editor holds its own media URLs for the same files (lib/media.ts).
-  src: z.string().refine((src) => mediaPath(src).startsWith('/assets/images/'), 'choose a photo'),
-  alt: z.string(),
-});
+// Tina Cloud's editor holds its own media URLs for the same files (lib/media.ts).
+const photo = z
+  .string()
+  .refine((src) => mediaPath(src).startsWith('/assets/images/'), 'choose a photo');
+
+const image = z.object({ src: photo, alt: z.string() });
 
 // A link that may be left out. Clearing the field in Tina leaves a blank behind.
 const optionalUrl = z.preprocess((value) => value || undefined, z.url().optional());
@@ -25,9 +29,6 @@ const site = z.object({
   name: z.string(),
   // Browser toolbar color on phones. Match --dark in global.css.
   themeColor: z.string(),
-  // A schema.org type: https://schema.org/LocalBusiness lists the options,
-  // like Dentist, Attorney or CafeOrCoffeeShop.
-  businessType: z.string(),
   seo: z.object({
     title: z.string(),
     description: z.string(),
@@ -40,14 +41,15 @@ const site = z.object({
     // Phone menu button label when the menu is closed and open.
     toggle: z.object({ closed: z.string(), open: z.string() }),
   }),
+  // Who to reach about a listing: shown beside the "Add my shop" form.
   contact: z.object({
     person: z.string(),
     phone: z.string(),
     email: z.email(),
   }),
-  // Icon links in the contact card, and profiles in the structured data.
-  // "network" picks the icon in SocialLinks.astro; "label" is what screen
-  // readers announce. Only list profiles the client actually posts to.
+  // Icon links beside the form. "network" picks the icon in SocialLinks.astro;
+  // "label" is what screen readers announce. Only list profiles the site
+  // actually posts to.
   social: z
     .array(
       z.object({
@@ -57,27 +59,106 @@ const site = z.object({
       }),
     )
     .default([]),
-  // Not shown on the page: search engines get it as another profile of this
-  // business. Use https://www.google.com/search?kgmid=<the listing's ID>.
-  googleBusinessProfile: optionalUrl,
-  // For search engines (structured data). Leave out the street address unless
-  // the client wants it public and it matches their Business Profile.
-  address: z.object({ locality: z.string(), region: z.string(), country: z.string() }),
-  areaServed: z.array(z.string()),
-  // A wider area clients can also come from, like "United States". Optional.
-  alsoServes: z.string().optional(),
-  legalName: z.string(),
-  location: z.string(),
+  // The town the guide covers, for search engines (structured data).
+  address: z.object({
+    locality: z.string(),
+    region: z.string(),
+    postalCode: z.string(),
+    country: z.string(),
+  }),
+  // "<note>" on the left, "<creditText> <credit>" on the right.
+  footer: z.object({ note: z.string(), creditText: z.string(), credit: link }),
+});
+
+// The two shopping areas, each a tab on the walking map.
+export const AREAS = ['keswick', 'easton'] as const;
+export const CATEGORIES = ['Books', 'Art & paper', 'Craft', 'Coffee & bakery', 'Music'] as const;
+
+const area = z.enum(AREAS);
+
+// One day's hours, in 24-hour Eastern time: "10:00-18:00". Blank means closed.
+const day = z.preprocess(
+  (value) => value ?? '',
+  z
+    .string()
+    .trim()
+    .regex(/^(|([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d)$/)
+    .refine((hours) => !hours || hours.slice(0, 5) < hours.slice(6), 'closing is before opening'),
+);
+
+const shop = z.object({
+  name: z.string(),
+  area,
+  category: z.enum(CATEGORIES),
+  address: z.string(),
+  blurb: z.string().max(220),
+  hours: z.object({ mon: day, tue: day, wed: day, thu: day, fri: day, sat: day, sun: day }),
+  // 4:3, at least 800 x 600.
+  photo: image,
+  phone: z.preprocess((value) => value || undefined, z.string().optional()),
+  website: optionalUrl,
+  // Its number on that area's map, 1 first, and where its pin sits on the
+  // map: percent from the left and from the top.
+  stop: z.number().int().min(1),
+  mapX: z.number().min(0).max(100),
+  mapY: z.number().min(0).max(100),
+});
+
+const event = z.object({
+  title: z.string(),
+  date: z.iso.date(),
+  time: z.preprocess((value) => value || undefined, z.string().optional()),
+  area,
+  blurb: z.string().max(300),
+});
+
+const areaCopy = z.object({
+  label: z.string(),
+  hint: z.string(),
+  foot: z.string(),
+  // What screen readers hear for the map.
+  mapLabel: z.string(),
 });
 
 const home = z.object({
-  hero: z.object({ heading: z.string(), lede: z.string(), cta: link }),
-  services: z.object({
+  // A thin bar above the header. Blank hides it.
+  demo: z.preprocess((value) => value ?? '', z.string()),
+  hero: z.object({
+    kicker: z.string(),
     heading: z.string(),
     lede: z.string(),
-    items: z.array(z.object({ title: z.string(), text: z.string() })).min(1),
+    cta: link,
+    secondary: link,
+    // 4:5, in an arched frame.
+    photo: image,
+    caption: z.object({ title: z.string(), text: z.string() }),
+    openNow: z.object({ heading: z.string(), checking: z.string(), none: z.string() }),
   }),
-  about: z.object({ heading: z.string(), lede: z.string(), body: z.string(), image }),
+  moods: z.object({
+    heading: z.string(),
+    lede: z.string(),
+    items: z
+      .array(
+        z.object({
+          title: z.string(),
+          text: z.string(),
+          // Picking it shows the shops in this category.
+          category: z.enum(CATEGORIES),
+          // Decorative: the title and text say what it is.
+          photo,
+        }),
+      )
+      .min(1),
+  }),
+  walk: z.object({
+    heading: z.string(),
+    lede: z.string(),
+    mapNote: z.string(),
+    areas: z.object({ keswick: areaCopy, easton: areaCopy }),
+  }),
+  shops: z.object({ heading: z.string(), lede: z.string(), allLabel: z.string() }),
+  events: z.object({ heading: z.string(), lede: z.string(), none: z.string() }),
+  listing: z.object({ heading: z.string(), text: z.string(), cta: link }),
   contact: z.object({
     heading: z.string(),
     lede: z.string(),
@@ -114,4 +195,4 @@ const home = z.object({
   }),
 });
 
-export const schemas = { site, home };
+export const schemas = { site, home, shop, event };

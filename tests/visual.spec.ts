@@ -11,14 +11,21 @@ test.skip(!process.env.CI, 'screenshots run in Docker: npm test');
 const sections = {
   header: 'header.top',
   hero: 'section.hero',
-  services: 'section#services',
-  about: 'section#about',
+  moods: 'section.moods',
+  walk: 'section#walk',
+  shops: 'section#shops',
+  events: 'section#events',
   contact: 'section#contact',
   footer: 'footer.foot',
 };
 
+// Shop hours say "Open till 6pm" or "Closed now", so every screenshot is
+// taken at the same moment: a Saturday at 3pm in Glenside.
+const SATURDAY_AFTERNOON = new Date('2026-12-12T15:00:00-05:00');
+
 for (const [name, selector] of Object.entries(sections)) {
   test(`${name} looks the same`, async ({ page }) => {
+    await page.clock.setFixedTime(SATURDAY_AFTERNOON);
     await page.goto('/');
     const section = page.locator(selector);
     await section.evaluate(async (el) => {
@@ -30,7 +37,12 @@ for (const [name, selector] of Object.entries(sections)) {
           if (sibling !== node) (sibling as HTMLElement).style.display = 'none';
         }
       }
-      // The page just got shorter; a stale scroll position misplaces masks.
+      // Which events show, and so how tall the list is, depends on the day the
+      // site was built. Leave the list out; tests/guide.spec.ts covers it.
+      for (const list of el.querySelectorAll<HTMLElement>('#events .events, #events .none')) {
+        list.style.display = 'none';
+      }
+      // The page just got shorter, so go back to the top.
       window.scrollTo(0, 0);
       // Load lazy images now instead of scrolling to them, then wait for
       // images and fonts so the screenshot doesn't race them.

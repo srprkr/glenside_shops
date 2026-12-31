@@ -1,0 +1,23 @@
+---
+import { DAYS, DAY_LABEL, span, slugify } from '../lib/hours';
+import { AREAS } from '../lib/areas';
+const { shop } = Astro.props;
+const slug = slugify(shop.name);
+const directions = `https://maps.google.com/?q=${encodeURIComponent(`${shop.name} ${shop.address.replace(' (sample address)', '')} Glenside PA`)}`;
+---
+<article class={`card ${shop.area === 'keswick' ? 'k' : 'e'}`} id={slug} data-cat={shop.category} data-name={shop.name}>
+  <div class="ph">
+    <img src={shop.photo} alt={shop.photoAlt} loading="lazy" width="800" height="600" />
+    <span class="tag">{shop.category}</span>
+    <span class="stop" title={`${AREAS[shop.area].label} stop ${shop.stop}`}>{shop.stop}</span>
+  </div>
+  <div class="body">
+    <h3>{shop.name}</h3>
+    <div class="meta">{AREAS[shop.area].label} · {shop.address}</div>
+    <p>{shop.blurb}</p>
+    <div class="row"><span data-hours={JSON.stringify(shop.hours)}>Hours</span><a href={directions} rel="noopener">Directions</a></div>
+    <details><summary>Hours this week</summary>
+      <table>{DAYS.map((d) => <tr data-day={d}><td>{DAY_LABEL[d]}</td><td>{span(shop.hours[d])}</td></tr>)}</table>
+    </details>
+  </div>
+</article>

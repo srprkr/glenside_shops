@@ -41,3 +41,14 @@ export const getHomeDoc = () =>
 /** content/site.json: shared by every page. */
 export const getSiteDoc = () =>
   requestWithMetadata(retry(() => client.queries.site({ relativePath: 'site.json' })));
+
+// Every shop and every event: one document each in content/shops/ and
+// content/events/. Clicking a card in the editor opens that shop's document.
+// 500 is far more than a town has; the query returns at most this many.
+const ALL = { first: 500 };
+
+export const getShopsDoc = () =>
+  requestWithMetadata(retry(() => client.queries.shopsConnection(ALL)));
+
+export const getEventsDoc = () =>
+  requestWithMetadata(retry(() => client.queries.eventsConnection(ALL)));

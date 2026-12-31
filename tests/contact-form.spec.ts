@@ -8,7 +8,9 @@ const form = (page: Page) => page.locator('form[name="contact"]');
 async function fillRequired(page: Page) {
   await page.getByLabel('Your name').fill('Pat Example');
   await page.getByLabel('Email or phone').fill('pat@example.com');
-  await page.getByLabel('How can we help?').fill('A question about your services.');
+  await page
+    .getByLabel('Anything else? Address, hours, a website')
+    .fill('Open Tuesday to Sunday, 10 to 6.');
 }
 
 /** Answers the form's POST like Netlify would, and records what was sent. */
@@ -41,7 +43,7 @@ test.describe('contact form', () => {
   test('sends in place and says thanks', async ({ page }) => {
     const sent = await fakeNetlify(page, 200);
     await fillRequired(page);
-    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.getByRole('button', { name: 'Send request' }).click();
     await expect(form(page).locator('.form-success')).toBeVisible();
     await expect(page).toHaveURL(/\/(#.*)?$/); // stayed on the home page
     // Netlify needs the form name, and the fields arrive URL-encoded.
@@ -61,7 +63,7 @@ test.describe('contact form', () => {
     await expect(button).toHaveText('Sending…');
     await expect(button).toBeDisabled();
     await expect(form(page).locator('.form-success')).toBeVisible();
-    await expect(button).toHaveText('Send message');
+    await expect(button).toHaveText('Send request');
     await expect(button).toBeEnabled();
   });
 
@@ -70,7 +72,7 @@ test.describe('contact form', () => {
   }) => {
     await fakeNetlify(page, 500);
     await fillRequired(page);
-    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.getByRole('button', { name: 'Send request' }).click();
     const error = form(page).locator('.form-error');
     await expect(error).toBeVisible();
     await expect(error.getByRole('link', { name: '215-555-0100' })).toBeVisible();
@@ -83,11 +85,13 @@ test.describe('contact form', () => {
   test('the notification email names the sender and replies to them', async ({ page }) => {
     const sent = await fakeNetlify(page, 200);
     await fillRequired(page);
-    await page.getByLabel('Business name', { exact: true }).fill("Pat's Bakery");
-    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.getByLabel('Shop name', { exact: true }).fill("Pat's Bakery");
+    await page.getByRole('button', { name: 'Send request' }).click();
     await expect(form(page).locator('.form-success')).toBeVisible();
     const body = new URLSearchParams(sent[0]);
-    expect(body.get('subject')).toBe("Website | Contact from Pat Example (Pat's Bakery)");
+    expect(body.get('subject')).toBe(
+      "Glenside Shops | Listing request from Pat Example (Pat's Bakery)",
+    );
     expect(body.get('email')).toBe('pat@example.com'); // Netlify's Reply-To
   });
 
@@ -95,17 +99,17 @@ test.describe('contact form', () => {
     const sent = await fakeNetlify(page, 200);
     await page.getByLabel('Your name').fill('Pat Example');
     await page.getByLabel('Email or phone').fill('267-555-0100');
-    await page.getByRole('button', { name: 'Send message' }).click();
+    await page.getByRole('button', { name: 'Send request' }).click();
     await expect(form(page).locator('.form-success')).toBeVisible();
     const body = new URLSearchParams(sent[0]);
-    expect(body.get('subject')).toBe('Website | Contact from Pat Example');
+    expect(body.get('subject')).toBe('Glenside Shops | Listing request from Pat Example');
     expect(body.get('email')).toBe('');
   });
 
   test('without JavaScript the subject falls back to the submission ID', async ({ page }) => {
     await expect(form(page).locator('input[name="subject"]')).toHaveAttribute(
       'value',
-      'Website | Contact form entry (%{submissionId})',
+      'Glenside Shops | Listing request (%{submissionId})',
     );
   });
 
@@ -141,7 +145,7 @@ test.describe('/thanks page', () => {
   });
 
   test('has the simple header: the logo links home, no section links', async ({ page }) => {
-    await expect(page.getByRole('link', { name: 'Business Name, home' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Glenside Shops, home' })).toHaveAttribute(
       'href',
       '/',
     );

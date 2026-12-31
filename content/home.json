@@ -1,67 +1,126 @@
 {
+  "demo": "Demo · sample shops and stock photos, not real listings",
   "hero": {
-    "heading": "A clear headline about what this business does for its customers",
-    "lede": "A sentence or two that says who this is for and why they should pick this business over the others nearby.",
+    "kicker": "Glenside, PA · a short trip from Philly",
+    "heading": "Spend Saturday in Glenside",
+    "lede": "Bookshops, galleries, studios and good coffee on two walkable main streets, with the Keswick Theatre at one end and the train at the other.",
     "cta": {
-      "label": "Get in touch",
-      "href": "#contact"
+      "label": "Plan your walk",
+      "href": "#walk"
+    },
+    "secondary": {
+      "label": "Browse the shops",
+      "href": "#shops"
+    },
+    "photo": {
+      "src": "/assets/images/hero.jpg",
+      "alt": "Two people browsing the shelves of a warm, book-lined shop"
+    },
+    "caption": {
+      "title": "Marquee Books",
+      "text": "Keswick Ave, across from the theatre"
+    },
+    "openNow": {
+      "heading": "Open right now",
+      "checking": "Checking hours…",
+      "none": "Everything is closed right now. Most shops open at 10."
     }
   },
-  "services": {
-    "heading": "Services",
-    "lede": "A short line introducing what's offered.",
+  "moods": {
+    "heading": "Pick your kind of Saturday",
+    "lede": "Glenside is small enough to do in an afternoon and full enough to come back next week.",
     "items": [
       {
-        "title": "First service",
-        "text": "What it is and who it's for."
+        "title": "Find a book",
+        "text": "New books by the train, used and rare by the theatre",
+        "category": "Books",
+        "photo": "/assets/images/marquee-books.jpg"
       },
       {
-        "title": "Second service",
-        "text": "What it is and who it's for."
+        "title": "Make something",
+        "text": "Wheel classes, yarn and Tuesday night knitting",
+        "category": "Craft",
+        "photo": "/assets/images/mudroom-clay-studio.jpg"
       },
       {
-        "title": "Third service",
-        "text": "What it is and who it's for."
+        "title": "Look at art",
+        "text": "A gallery, a letterpress, framing and art supplies",
+        "category": "Art & paper",
+        "photo": "/assets/images/look-at-art.jpg"
+      },
+      {
+        "title": "Coffee & a bun",
+        "text": "Sourdough by the station, espresso by the theatre",
+        "category": "Coffee & bakery",
+        "photo": "/assets/images/local-line-bakery.jpg"
       }
     ]
   },
-  "about": {
-    "heading": "About",
-    "lede": "Who runs this business, and why they care about the work.",
-    "body": "A little more of the story: how long they've been at it, where they're based and what customers can expect.",
-    "image": {
-      "src": "/assets/images/about.jpg",
-      "alt": "A placehlder for a photo of the business owner at work."
+  "walk": {
+    "heading": "Two main streets, one easy walk",
+    "lede": "Keswick Village and downtown Easton Road are about ten minutes apart on foot. The numbers on the map match the list.",
+    "mapNote": "Map not to scale.",
+    "areas": {
+      "keswick": {
+        "label": "Keswick Village",
+        "hint": "by the theatre",
+        "foot": "Tudor storefronts around the Keswick Theatre. Shops stay open late on show nights.",
+        "mapLabel": "Walking map of Keswick Village: Keswick Avenue east of North Easton Road, with the Keswick Theatre"
+      },
+      "easton": {
+        "label": "Easton Road",
+        "hint": "by the train",
+        "foot": "Glenside's downtown, from Waverly Road down to the train. Park once at the station lot and walk.",
+        "mapLabel": "Walking map of Easton Road between Waverly Road and Glenside Avenue, ending at Glenside station"
+      }
+    }
+  },
+  "shops": {
+    "heading": "Every shop in town",
+    "lede": "Hours are kept current by the shops themselves.",
+    "allLabel": "All"
+  },
+  "events": {
+    "heading": "Happening this month",
+    "lede": "Listed shops post their own events here.",
+    "none": "Nothing on the calendar yet. Check back soon."
+  },
+  "listing": {
+    "heading": "Own a shop in Glenside?",
+    "text": "Your listing is free: hours that stay current, photos, a short write-up and a numbered stop on the map.",
+    "cta": {
+      "label": "Add my shop",
+      "href": "#contact"
     }
   },
   "contact": {
-    "heading": "Get in touch",
-    "lede": "Say how quickly replies usually come back.",
+    "heading": "Add your shop",
+    "lede": "Send the shop's name and how to reach you, and we'll be in touch to set up the listing.",
     "form": {
       "nameLabel": "Your name",
-      "businessLabel": "Business name",
+      "businessLabel": "Shop name",
       "contactLabel": "Email or phone",
-      "messageLabel": "How can we help?",
-      "submitLabel": "Send message",
+      "messageLabel": "Anything else? Address, hours, a website",
+      "submitLabel": "Send request",
       "sendingLabel": "Sending…",
-      "success": "Thanks! We got your message and will reply soon.",
+      "success": "Thanks! We got it and will be in touch soon.",
       "error": "Sorry, that didn't send. Please call or email us directly:",
       "emailSubject": {
-        "fromPrefix": "Website | Contact from",
-        "fallback": "Website | Contact form entry (%{submissionId})"
+        "fromPrefix": "Glenside Shops | Listing request from",
+        "fallback": "Glenside Shops | Listing request (%{submissionId})"
       }
     },
     "thanks": {
-      "title": "Thanks | Business Name",
+      "title": "Thanks | Glenside Shops",
       "heading": "Thanks, we got your message",
-      "text": "We'll reply soon. If it's urgent, call or email us directly.",
+      "text": "We'll be in touch soon about your listing. If it's urgent, call or email us directly.",
       "backLabel": "Back to the homepage"
     }
   },
   "notFound": {
-    "title": "Page not found | Business Name",
+    "title": "Page not found | Glenside Shops",
     "heading": "We can't find that page",
-    "text": "The link may be old or mistyped. The homepage has our services and contact details.",
+    "text": "The link may be old or mistyped. The homepage has every shop, the walking map and what's on.",
     "backLabel": "Back to the homepage"
   }
 }

@@ -1,0 +1,41 @@
+---
+import MapKeswick from './MapKeswick.astro';
+import MapEaston from './MapEaston.astro';
+import ArtSlot from './ArtSlot.astro';
+import { AREAS, type AreaKey } from '../lib/areas';
+import { slugify } from '../lib/hours';
+const { shops } = Astro.props;
+const keys: AreaKey[] = ['keswick', 'easton'];
+const inArea = (a: AreaKey) => shops.filter((s) => s.area === a).sort((x, y) => x.stop - y.stop);
+---
+<div class="tablist" role="tablist" aria-label="Shopping areas">
+  {keys.map((a, i) => (
+    <button role="tab" id={`tab-${a}`} aria-controls={`panel-${a}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1}>
+      {AREAS[a].label}<small>{AREAS[a].hint}</small>
+    </button>
+  ))}
+</div>
+{keys.map((a, i) => (
+  <div role="tabpanel" id={`panel-${a}`} aria-labelledby={`tab-${a}`} hidden={i !== 0} class={a}>
+    <div class="walk">
+      <div class="mapbox">
+        <ArtSlot name="map-sprig" />
+        <div class="map" role="img" aria-label={AREAS[a].mapLabel}>
+          {a === 'keswick' ? <MapKeswick /> : <MapEaston />}
+          {inArea(a).map((s) => (
+            <a class="pin" href={`#${slugify(s.name)}`} style={`left:${s.mapX}%;top:${s.mapY}%`} aria-label={`${s.stop}. ${s.name}`}>{s.stop}</a>
+          ))}
+        </div>
+        <p class="map-note">Map not to scale.</p>
+      </div>
+      <div>
+        <ol class="stops">
+          {inArea(a).map((s) => (
+            <li><a href={`#${slugify(s.name)}`}><span class="n">{s.stop}</span><span class="t"><strong>{s.name}</strong><span>{s.category} · {s.address.replace(' (sample address)', '')} · <span data-hours={JSON.stringify(s.hours)}>Hours</span></span></span></a></li>
+          ))}
+        </ol>
+        <p class="panel-foot">{AREAS[a].foot}</p>
+      </div>
+    </div>
+  </div>
+))}

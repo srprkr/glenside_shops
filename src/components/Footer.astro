@@ -1,36 +1,43 @@
 ---
 import { tinaField } from '@tinacms/astro';
 import type { SiteQuery } from '../../tina/__generated__/types';
+import ArtSlot from './ArtSlot.astro';
 
 // Inside a <TinaIsland> on every page (src/lib/islands.ts).
 interface Props {
   site: SiteQuery['site'];
 }
 
-const { site } = Astro.props;
-const year = new Date().getFullYear();
+const { footer } = Astro.props.site;
 ---
 
 <footer class="foot">
+  <ArtSlot name="footer-bed" />
   <div class="wrap">
-    <span>
-      &copy; {year} <span data-tina-field={tinaField(site, 'legalName')}>{site.legalName}</span>,{' '}
-      <span data-tina-field={tinaField(site, 'location')}>{site.location}</span>
-    </span>
+    <p data-tina-field={tinaField(footer, 'note')}>{footer.note}</p>
+    <p data-tina-field={tinaField(footer, 'credit')}>
+      {`${footer.creditText} `}
+      <a href={footer.credit.href}>{footer.credit.label}</a>
+    </p>
   </div>
 </footer>
 
 <style>
   .foot {
+    position: relative;
     background: var(--dark-deep);
     color: var(--dark-muted);
-    font-size: 0.9rem;
-    padding: 22px 0;
+    font-size: 0.92rem;
   }
   .foot .wrap {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 8px 24px;
+    gap: 12px 24px;
+    padding-top: 34px;
+    padding-bottom: 40px;
+  }
+  .foot a {
+    color: var(--highlight);
   }
 </style>
