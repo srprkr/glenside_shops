@@ -31,20 +31,20 @@
     "lede": "Glenside is small enough to do in an afternoon and full enough to come back next week.",
     "items": [
       {
-        "title": "Books & paper",
-        "text": "Two bookshops, a letterpress and a stationer",
+        "title": "Find a book",
+        "text": "New books by the train, used and rare by the theatre",
         "category": "Books",
         "photo": "/assets/images/marquee-books.jpg"
       },
       {
         "title": "Make something",
-        "text": "Wheel classes, yarn and Saturday workshops",
+        "text": "Wheel classes, yarn and Tuesday night knitting",
         "category": "Craft",
         "photo": "/assets/images/mudroom-clay-studio.jpg"
       },
       {
         "title": "Look at art",
-        "text": "Galleries, framing and art supplies",
+        "text": "A gallery, a letterpress, framing and art supplies",
         "category": "Art & paper",
         "photo": "/assets/images/look-at-art.jpg"
       },
