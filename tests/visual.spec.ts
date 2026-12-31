@@ -37,7 +37,12 @@ for (const [name, selector] of Object.entries(sections)) {
           if (sibling !== node) (sibling as HTMLElement).style.display = 'none';
         }
       }
-      // The page just got shorter; a stale scroll position misplaces masks.
+      // Which events show, and so how tall the list is, depends on the day the
+      // site was built. Leave the list out; tests/guide.spec.ts covers it.
+      for (const list of el.querySelectorAll<HTMLElement>('#events .events, #events .none')) {
+        list.style.display = 'none';
+      }
+      // The page just got shorter, so go back to the top.
       window.scrollTo(0, 0);
       // Load lazy images now instead of scrolling to them, then wait for
       // images and fonts so the screenshot doesn't race them.
@@ -46,9 +51,6 @@ for (const [name, selector] of Object.entries(sections)) {
       await Promise.all(images.map((img) => img.decode().catch(() => undefined)));
       await document.fonts.ready;
     });
-    // Which events show depends on the day the site was built.
-    await expect(section).toHaveScreenshot(`${name}.png`, {
-      mask: [page.locator('#events .events, #events .none')],
-    });
+    await expect(section).toHaveScreenshot(`${name}.png`);
   });
 }
